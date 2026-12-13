@@ -194,8 +194,22 @@ if ('serviceWorker' in navigator) {
     .catch(function(err) { console.error('[SW]', err); });
 }
 
+var gta4Cover = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="900" viewBox="0 0 1500 900">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#27384c"/><stop offset=".36" stop-color="#bc806c"/><stop offset=".6" stop-color="#ffbc71"/><stop offset="1" stop-color="#382836"/></linearGradient>
+<pattern id="windows" width="19" height="32" patternUnits="userSpaceOnUse"><path fill="#17202e" d="M0 0H19V32H0z"/><path fill="#d79964" opacity=".5" d="M4 4h4v6H4zM12 18h4v6h-4z"/></pattern>
+</defs>
+<path fill="url(#sky)" d="M0 0H1500V900H0z"/>
+<circle cx="750" cy="338" r="195" fill="#ffdda0"/>
+<text x="750" y="395" font-size="250" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" fill="#222230">IV</text>
+<path fill="#523745" opacity=".65" d="M0 600V310h230v110h120v-95h140v94h67v45h88v58h84v-51h64v-24h42v32h76v-76h65V294h107v80h95V222h230v377z"/>
+<path fill="url(#windows)" d="M0 700V200h150v200h60V150h110v350h96V335h80v138h41v-53h62v135h96v-45h82v76h58v-76h71V380h30v-60h13l6-120 6 120h14v60h32v154h65V190h108v132h95V148h160v552z"/>
+<g stroke="#0e1521" fill="none"><path stroke-width="32" d="M0 580L1500 737M365 900V96M1230 900V195"/><path stroke-width="9" d="M-25 520Q235 458 365 110Q800 970 1230 210Q1360 500 1520 540"/><path stroke-width="5" d="M470 294v330M570 424v215M670 509v145M770 560v100M870 560v110M970 514v168M1070 430v267M1170 305v410"/></g>
+<path fill="#101622" d="M0 666L1500 820V900H0z"/>
+</svg>`);
 var GAMES = [
   { id:'gta5', title:'Grand Theft Auto V', img:'/img/gta5.jpg', href:'./jugar.html', genre:'Acción' },
+  { id:'gta4', title:'Grand Theft Auto IV', img:gta4Cover, href:'./jugar.html?game=gta4', genre:'Acción' },
   { id:'simpsons', title:'The Simpsons: Hit & Run', img:'/img/simpsons.jpg', href:'/simpsons/', loader:true, genre:'Aventura' },
   { id:'cyberpunk', title:'Cyberpunk 2077', img:'/img/cyberpunk.jpg', external:true, genre:'RPG',
     href:'https://cyberpunk2077.lol/game?ioShared=1&ioSharedMB=128&ioInflight=4&ioPersist=1&ioPersistMB=6144&binkRecycle=1&psoWarm=0&skipIntro=1&ioLookahead=16&behindLoad=0&floodKeep=1' }
@@ -244,7 +258,7 @@ var grid = document.getElementById('grid');
 function renderGrid(){
   grid.innerHTML = '';
   GAMES.forEach(function(g){
-    var a = el('a', 'card fade'); a.href = g.href; a.dataset.title = g.title;
+    var a = el('a', 'card fade'); a.href = g.href; a.dataset.title = g.title + (g.id === 'gta4' ? ' GTA 4 GTA IV GTA4 Grand Theft Auto 4' : '');
     if (g.loader) a.dataset.game = g.id;
     if (g.external){ a.target = '_blank'; a.rel = 'noopener'; }
     var po = el('div', 'poster'), im = el('img'); im.src = g.img; im.alt = ''; im.loading = 'lazy';
