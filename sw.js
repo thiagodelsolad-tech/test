@@ -25,6 +25,17 @@ function isGamePage(path, base) {
 
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
+  if (url.origin === self.location.origin && /^\/jugar(?:\.html)?\/?$/.test(url.pathname) && event.request.mode === 'navigate') {
+    event.respondWith((async () => {
+      const page = await fetch(event.request);
+      if (!page.ok || page.redirected || !page.headers.get('Content-Type')?.includes('text/html')) return page;
+      const headers = new Headers(page.headers);
+      headers.set('Cross-Origin-Opener-Policy', 'same-origin');
+      headers.set('Cross-Origin-Embedder-Policy', 'credentialless');
+      return new Response(page.body, {status: page.status, headers});
+    })());
+    return;
+  }
   // Si es un recurso estático propio, no hacer nada
   if (url.origin === self.location.origin && isOwnStatic(url.pathname)) return;
   event.respondWith(handleFetch(event, url));
