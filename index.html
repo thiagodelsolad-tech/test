@@ -212,7 +212,7 @@ var GAMES = [
   {id:'gtavc', title:'Grand Theft Auto: Vice City', short:'Vice City', aliases:'GTA VC GTAVC GTA Vice City', img:'/img/gtavc.jpg', href:'./jugar.html?game=gtavc', genre:'Acción'},
   {id:'gta3', title:'Grand Theft Auto III', short:'GTA III', aliases:'GTA 3 GTA III GTA3 Grand Theft Auto 3', img:'/img/gta3.jpg', href:'./jugar.html?game=gta3', genre:'Acción'},
   { id:'halo', short:'Halo CE', aliases:'Halo CE Halo 1 online multiplayer multijugador', title:'Halo: Combat Evolved', img:'/img/halo.jpg', href:'./halo.html', genre:'Acción · Online' },
-  { id:'cs16', short:'CS 1.6', aliases:'Counter Strike CS CS16 CS 1.6 CS1.6 online multiplayer multijugador', title:'Counter-Strike 1.6', img:'/img/cs16.jpg', href:'https://play-cs.com/en/', external:true, genre:'Acción · Online' },
+  { id:'cs16', short:'CS 1.6', aliases:'Counter Strike 1.6 CounterStrike CS CS16 CS 1.6 CS1.6 online multiplayer multijugador', title:'Counter-Strike 1.6', img:'/img/cs16.jpg', href:'https://play-cs.com/en/', external:true, genre:'Acción · Online' },
   { id:'gt4', short:'GT 4', aliases:'GT4 GT 4 Gran Turismo IV PS2 autos coches carreras', title:'Gran Turismo 4', img:'/img/gt4.jpg', href:'https://bigpicture.playtab.fun/playing/gran-turismo-4', external:true, genre:'Carreras' },
   { id:'simpsons', short:'Los Simpsons', title:'The Simpsons: Hit & Run', img:'/img/simpsons-cover.png', href:'/simpsons/', loader:true, genre:'Aventura' },
   { id:'cyberpunk', title:'Cyberpunk 2077', img:'/img/cyberpunk-cover.jpg', external:true, genre:'RPG',
@@ -243,7 +243,7 @@ function gameAvg(id){
     info.appendChild(el('h2', null, g.title));
     var a = el('a', 'play', g.external ? 'Jugar ↗' : 'Jugar'); a.href = g.href;
     if (g.loader) a.dataset.game = g.id;
-    if (g.external){ a.target = '_blank'; a.rel = 'noopener noreferrer'; a.title = 'Se abre en otra pestaña'; }
+    if (g.external){ a.target = '_blank'; a.rel = 'noopener noreferrer'; a.title = 'Se abre en otra pestaña'; a.setAttribute('aria-label', 'Jugar a ' + g.title + ' en otra pestaña'); }
     info.appendChild(a); s.appendChild(info); slides.appendChild(s);
     var p = el('button', 'pick' + (i === 0 ? ' on' : ''), g.short || g.title); p.type = 'button';
     p.addEventListener('click', function(){ go(i); });
