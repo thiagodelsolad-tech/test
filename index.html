@@ -31,9 +31,10 @@
   .hero{position:relative;margin-top:24px;height:480px;border-radius:8px;overflow:hidden;background:var(--panel)}
   .slide{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .7s,visibility 0s .7s}
   .slide.on{opacity:1;visibility:visible;transition:opacity .7s}
-  .slide img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 25%}
-  .slide::after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,rgba(13,13,16,.95) 0,rgba(13,13,16,.2) 55%,rgba(13,13,16,.35) 100%)}
-  .slide .info{position:absolute;z-index:2;left:40px;bottom:96px}
+  .slide::before{content:'';position:absolute;inset:-32px;background:var(--cover) center 36%/cover;filter:blur(20px) saturate(1.3);opacity:.72}
+  .slide::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#0b0c10ed,transparent 94%),linear-gradient(0deg,#0b0c10e6,transparent 48%)}
+  .slide img{position:absolute;z-index:1;top:5%;right:10%;height:76%;max-width:36%;object-fit:contain;filter:drop-shadow(0 12px 22px #0008)}
+  .slide .info{position:absolute;z-index:2;left:6%;width:46%;top:43%;transform:translateY(-50%)}
   .slide small{color:#c9c9d0;font-size:13px;letter-spacing:.06em;text-transform:uppercase}
   .slide h2{font-size:40px;font-weight:700;letter-spacing:-.02em;margin:6px 0 20px}
   .play{display:inline-block;background:var(--text);color:#111;font-weight:600;padding:11px 26px;border-radius:6px;transition:background .15s}
@@ -53,8 +54,8 @@
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:26px 20px}
   .card{display:block;transition:opacity .25s,transform .25s}
   .card.hide{opacity:0;transform:scale(.95);pointer-events:none}
-  .poster{aspect-ratio:3/4;border-radius:6px;overflow:hidden;background:var(--raised);transition:transform .25s,box-shadow .25s}
-  .poster img{width:100%;height:100%;object-fit:cover;display:block}
+  .poster{aspect-ratio:4/5;border-radius:6px;overflow:hidden;background:var(--raised);transition:transform .25s,box-shadow .25s}
+  .poster img{width:100%;height:100%;object-fit:contain;display:block;background:#09090b}
   .card:hover .poster{transform:translateY(-4px);box-shadow:0 10px 24px rgba(0,0,0,.5)}
   .card .t{margin-top:10px;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .card .g{color:var(--muted);font-size:13px}
@@ -113,7 +114,8 @@
     .top .logo{flex:1}
     .search input,.search input:focus{width:150px}
     .hero{height:400px}
-    .slide .info{left:20px;bottom:84px}
+    .slide .info{left:5%;width:46%}
+    .slide img{right:5%;max-width:41%;height:68%;top:8%}
     .slide h2{font-size:28px}
     .picker{left:14px;right:14px;overflow-x:auto}
     .pick{flex:0 0 150px}
@@ -121,6 +123,14 @@
     .row{grid-template-columns:1fr}
     .grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:20px 12px}
     section{padding-top:48px}
+  }
+  @media(max-width:540px){
+    .hero{height:480px}
+    .slide img{top:16px;right:0;left:0;margin:auto;height:235px;max-width:90%}
+    .slide .info{top:266px;left:4%;width:92%;text-align:center;transform:none}
+    .slide small{display:none}
+    .slide h2{font-size:22px;line-height:1.2;margin:0 auto 14px}
+    .play{padding:9px 28px}
   }
 </style>
 </head>
@@ -195,52 +205,14 @@ if ('serviceWorker' in navigator) {
     .catch(function(err) { console.error('[SW]', err); });
 }
 
-var gta4Cover = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="900" viewBox="0 0 1500 900">
-<defs>
-<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#27384c"/><stop offset=".36" stop-color="#bc806c"/><stop offset=".6" stop-color="#ffbc71"/><stop offset="1" stop-color="#382836"/></linearGradient>
-<pattern id="windows" width="19" height="32" patternUnits="userSpaceOnUse"><path fill="#17202e" d="M0 0H19V32H0z"/><path fill="#d79964" opacity=".5" d="M4 4h4v6H4zM12 18h4v6h-4z"/></pattern>
-</defs>
-<path fill="url(#sky)" d="M0 0H1500V900H0z"/>
-<circle cx="750" cy="338" r="195" fill="#ffdda0"/>
-<text x="750" y="395" font-size="250" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" fill="#222230">IV</text>
-<path fill="#523745" opacity=".65" d="M0 600V310h230v110h120v-95h140v94h67v45h88v58h84v-51h64v-24h42v32h76v-76h65V294h107v80h95V222h230v377z"/>
-<path fill="url(#windows)" d="M0 700V200h150v200h60V150h110v350h96V335h80v138h41v-53h62v135h96v-45h82v76h58v-76h71V380h30v-60h13l6-120 6 120h14v60h32v154h65V190h108v132h95V148h160v552z"/>
-<g stroke="#0e1521" fill="none"><path stroke-width="32" d="M0 580L1500 737M365 900V96M1230 900V195"/><path stroke-width="9" d="M-25 520Q235 458 365 110Q800 970 1230 210Q1360 500 1520 540"/><path stroke-width="5" d="M470 294v330M570 424v215M670 509v145M770 560v100M870 560v110M970 514v168M1070 430v267M1170 305v410"/></g>
-<path fill="#101622" d="M0 666L1500 820V900H0z"/>
-</svg>`);
-function skyline(label, sky, glow, ink, palm) {
-  let buildings = '';
-  for(let n=0; n<32; n++){
-    const h = 65 + (n*131 % 189);
-    const x = n*50;
-    buildings += '<rect x="'+x+'" y="'+(690-h)+'" width="51" height="'+h+'"/>';
-    if(n%3===0) buildings += '<path d="M'+(x+14)+' '+(690-h)+'v-28h16v28z"/>';
-  }
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
-    <defs>
-      <linearGradient id="s" x2="0" y2="1"><stop stop-color="${sky}"/><stop offset=".68" stop-color="${glow}"/><stop offset="1" stop-color="${ink}"/></linearGradient>
-      <pattern id="w" width="17" height="24" patternUnits="userSpaceOnUse"><rect width="17" height="24" fill="${ink}"/><rect x="3" y="3" width="4" height="7" fill="${glow}" opacity=".42"/></pattern>
-      <g id="p" fill="${ink}"><path d="M0 0Q-50 175 -15 520H22Q-33 270 0 0M0 0Q-82 -136 -164 12Q-84 -44 0 0Q-158 -24 -136 111Q-82 35 0 0Q-70 83 -21 160Q-14 59 0 0Q92 21 112 124Q139 0 0 0Q54 -56 161 -12Q66 -123 0 0Q75 -127 -27 -171Q7 -107 0 0"/></g>
-    </defs>
-    <rect width="1600" height="900" fill="url(#s)"/>
-    <circle cx="800" cy="350" r="226" fill="${glow}" opacity=".9"/>
-    <path fill="${ink}" opacity=".45" d="M0 320L260 502 445 324 800 590 1030 427 1240 302 1600 500V680H0Z"/>
-    <g fill="url(#w)">${buildings}</g>
-    <path fill="${ink}" d="M0 678H1600V900H0Z"/>
-    ${palm ? '<use href="#p" transform="translate(515 249)"/><use href="#p" transform="translate(1080 350) scale(.75)"/><use href="#p" transform="translate(1350 185) scale(1.15)"/>' : '<path fill="none" stroke="'+ink+'" stroke-width="14" d="M0 516Q250 486 456 123Q800 854 1144 123Q1350 486 1600 516M456 110V720M1144 110V720M0 570H1600"/>'}
-    <text x="800" y="393" font-family="Georgia,serif" font-size="220" font-weight="bold" text-anchor="middle" fill="${ink}">${label}</text>
-    <path d="M778 690L486 900M822 690L1114 900" stroke="${glow}" stroke-width="6" opacity=".55"/>
-  </svg>`;
-  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
-}
 var GAMES = [
   { id:'gta5', short:'GTA V', aliases:'GTA V GTA5 GTA 5 Grand Theft Auto 5', title:'Grand Theft Auto V', img:'/img/gta5.jpg', href:'./jugar.html', genre:'Acción' },
-  { id:'gta4', short:'GTA IV', title:'Grand Theft Auto IV', img:gta4Cover, href:'./jugar.html?game=gta4&v=bridge', genre:'Acción' },
-  {id:'gtasa', title:'Grand Theft Auto: San Andreas', short:'San Andreas', aliases:'GTA SA GTASA GTA San Andreas', img:skyline('SA','#75311e','#ffcb66','#281d23',true), href:'./jugar.html?game=gtasa', genre:'Acción'},
-  {id:'gtavc', title:'Grand Theft Auto: Vice City', short:'Vice City', aliases:'GTA VC GTAVC GTA Vice City', img:skyline('VC','#40227d','#ff92bb','#181634',true), href:'./jugar.html?game=gtavc', genre:'Acción'},
-  {id:'gta3', title:'Grand Theft Auto III', short:'GTA III', aliases:'GTA 3 GTA III GTA3 Grand Theft Auto 3', img:skyline('III','#1d3446','#ace1da','#101d29',false), href:'./jugar.html?game=gta3', genre:'Acción'},
-  { id:'simpsons', short:'Los Simpsons', title:'The Simpsons: Hit & Run', img:'/img/simpsons.jpg', href:'/simpsons/', loader:true, genre:'Aventura' },
-  { id:'cyberpunk', title:'Cyberpunk 2077', img:'/img/cyberpunk.jpg', external:true, genre:'RPG',
+  { id:'gta4', short:'GTA IV', title:'Grand Theft Auto IV', img:'/img/gta4.jpg', href:'./jugar.html?game=gta4&v=bridge', genre:'Acción' },
+  {id:'gtasa', title:'Grand Theft Auto: San Andreas', short:'San Andreas', aliases:'GTA SA GTASA GTA San Andreas', img:'/img/gtasa.jpg', href:'./jugar.html?game=gtasa', genre:'Acción'},
+  {id:'gtavc', title:'Grand Theft Auto: Vice City', short:'Vice City', aliases:'GTA VC GTAVC GTA Vice City', img:'/img/gtavc.jpg', href:'./jugar.html?game=gtavc', genre:'Acción'},
+  {id:'gta3', title:'Grand Theft Auto III', short:'GTA III', aliases:'GTA 3 GTA III GTA3 Grand Theft Auto 3', img:'/img/gta3.jpg', href:'./jugar.html?game=gta3', genre:'Acción'},
+  { id:'simpsons', short:'Los Simpsons', title:'The Simpsons: Hit & Run', img:'/img/simpsons-cover.png', href:'/simpsons/', loader:true, genre:'Aventura' },
+  { id:'cyberpunk', title:'Cyberpunk 2077', img:'/img/cyberpunk-cover.jpg', external:true, genre:'RPG',
     href:'https://cyberpunk2077.lol/game?ioShared=1&ioSharedMB=128&ioInflight=4&ioPersist=1&ioPersistMB=6144&binkRecycle=1&psoWarm=0&skipIntro=1&ioLookahead=16&behindLoad=0&floodKeep=1' }
 ];
 
@@ -261,6 +233,7 @@ function gameAvg(id){
   var slides = document.getElementById('slides'), picker = document.getElementById('picker'), cur = 0, timer;
   GAMES.forEach(function(g, i){
     var s = el('div', 'slide' + (i === 0 ? ' on' : ''));
+    s.style.setProperty('--cover', 'url("' + g.img + '")');
     var im = el('img'); im.src = g.img; im.alt = ''; s.appendChild(im);
     var info = el('div', 'info');
     info.appendChild(el('small', null, g.genre));
