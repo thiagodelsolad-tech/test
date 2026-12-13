@@ -19,7 +19,18 @@ footer[hidden]{display:none}footer{text-align:center;padding:12px;display:grid;j
 </style>
 <header><a href="./index.html#juegos">← Biblioteca</a><strong>Grand Theft Auto V</strong><a href="https://v2.fiveplay.lol/launcher.html" target="_blank" rel="noopener noreferrer">¿No carga? Abrir en FivePlay ↗</a></header>
 <main>
-<iframe id="launcher" title="FivePlay · GTA V" src="https://v2.fiveplay.lol/launcher.html" sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-downloads" allow="fullscreen; gamepad; autoplay; cross-origin-isolated" allowfullscreen></iframe>
+<iframe id="launcher" title="FivePlay · GTA V" sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-downloads" allow="fullscreen; gamepad; autoplay; cross-origin-isolated" allowfullscreen></iframe>
+<script>
+const launcher = document.getElementById('launcher');
+const directLink = document.querySelector('header a:last-child');
+if (new URLSearchParams(location.search).get('game') === 'gta4') {
+  document.title = 'Grand Theft Auto IV · Biblioteca';
+  document.querySelector('header strong').textContent = 'Grand Theft Auto IV';
+  launcher.title = 'FivePlay · GTA IV';
+  directLink.href = 'https://gta4.fiveplay.lol/';
+}
+launcher.src = directLink.href;
+</script>
 <aside><small>Publicidad</small><iframe id="square" title="Publicidad lateral" width="300" height="250" credentialless sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe></aside>
 </main>
 <footer><small>Publicidad</small><iframe id="banner" title="Publicidad inferior" width="468" height="60" credentialless sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe></footer>
