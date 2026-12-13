@@ -40,7 +40,7 @@ if (!window.crossOriginIsolated && 'serviceWorker' in navigator) {
 function showAd(id,key){
   const frame=document.getElementById(id);
   const options={key,format:'iframe',width:Number(frame.width),height:Number(frame.height),params:{}};
-  frame.srcdoc='<!doctype html><body style="margin:0;overflow:hidden"><script>var atOptions='+JSON.stringify(options)+';<\/script><script src="https://www.highrevenueformat.com/'+key+'/invoke.js"><\/script>';
+  frame.srcdoc='<!doctype html><body style="margin:0;overflow:hidden"><script>window.atOptions='+JSON.stringify(options)+';<\/script><script src="https://www.highrevenueformat.com/'+key+'/invoke.js"><\/script>';
 }
 showAd('square','f49c2e7ae12570d06b9c194497928af0');
 if(innerWidth>=468) showAd('banner','f18d77cc1e4b0ecc702e26baff74510e');
