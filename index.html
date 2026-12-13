@@ -38,8 +38,8 @@
   .slide h2{font-size:40px;font-weight:700;letter-spacing:-.02em;margin:6px 0 20px}
   .play{display:inline-block;background:var(--text);color:#111;font-weight:600;padding:11px 26px;border-radius:6px;transition:background .15s}
   .play:hover{background:#fff}
-  .picker{position:absolute;z-index:3;left:40px;right:40px;bottom:24px;display:flex;gap:10px}
-  .pick{flex:0 1 200px;background:rgba(255,255,255,.08);border:0;border-radius:6px;padding:10px 12px;cursor:pointer;text-align:left;font-size:13px;font-weight:600;position:relative;overflow:hidden;opacity:.65;transition:opacity .2s}
+  .picker{overflow-x:auto;scrollbar-width:thin;position:absolute;z-index:3;left:40px;right:40px;bottom:24px;display:flex;gap:10px}
+  .pick{flex:1 0 107px;white-space:nowrap;background:rgba(255,255,255,.08);border:0;border-radius:6px;padding:10px 12px;cursor:pointer;text-align:left;font-size:13px;font-weight:600;position:relative;overflow:hidden;opacity:.65;transition:opacity .2s}
   .pick:hover,.pick.on{opacity:1}
   .pick::after{content:'';position:absolute;left:0;bottom:0;height:2px;width:100%;background:var(--text);transform:scaleX(0);transform-origin:left}
   .pick.on::after{animation:prog 7s linear forwards}
@@ -142,6 +142,7 @@
   <section id="juegos">
     <div class="head"><h3>Juegos</h3><small id="count"></small></div>
     <div class="grid" id="grid"></div>
+    <p id="future" style="margin-top:22px;color:#b6bac3">Grand Theft Auto VI · Próximamente en FivePlay</p>
     <p class="none" id="none">Sin resultados.</p>
   </section>
 
@@ -207,10 +208,38 @@ var gta4Cover = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg x
 <g stroke="#0e1521" fill="none"><path stroke-width="32" d="M0 580L1500 737M365 900V96M1230 900V195"/><path stroke-width="9" d="M-25 520Q235 458 365 110Q800 970 1230 210Q1360 500 1520 540"/><path stroke-width="5" d="M470 294v330M570 424v215M670 509v145M770 560v100M870 560v110M970 514v168M1070 430v267M1170 305v410"/></g>
 <path fill="#101622" d="M0 666L1500 820V900H0z"/>
 </svg>`);
+function skyline(label, sky, glow, ink, palm) {
+  let buildings = '';
+  for(let n=0; n<32; n++){
+    const h = 65 + (n*131 % 189);
+    const x = n*50;
+    buildings += '<rect x="'+x+'" y="'+(690-h)+'" width="51" height="'+h+'"/>';
+    if(n%3===0) buildings += '<path d="M'+(x+14)+' '+(690-h)+'v-28h16v28z"/>';
+  }
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+    <defs>
+      <linearGradient id="s" x2="0" y2="1"><stop stop-color="${sky}"/><stop offset=".68" stop-color="${glow}"/><stop offset="1" stop-color="${ink}"/></linearGradient>
+      <pattern id="w" width="17" height="24" patternUnits="userSpaceOnUse"><rect width="17" height="24" fill="${ink}"/><rect x="3" y="3" width="4" height="7" fill="${glow}" opacity=".42"/></pattern>
+      <g id="p" fill="${ink}"><path d="M0 0Q-50 175 -15 520H22Q-33 270 0 0M0 0Q-82 -136 -164 12Q-84 -44 0 0Q-158 -24 -136 111Q-82 35 0 0Q-70 83 -21 160Q-14 59 0 0Q92 21 112 124Q139 0 0 0Q54 -56 161 -12Q66 -123 0 0Q75 -127 -27 -171Q7 -107 0 0"/></g>
+    </defs>
+    <rect width="1600" height="900" fill="url(#s)"/>
+    <circle cx="800" cy="350" r="226" fill="${glow}" opacity=".9"/>
+    <path fill="${ink}" opacity=".45" d="M0 320L260 502 445 324 800 590 1030 427 1240 302 1600 500V680H0Z"/>
+    <g fill="url(#w)">${buildings}</g>
+    <path fill="${ink}" d="M0 678H1600V900H0Z"/>
+    ${palm ? '<use href="#p" transform="translate(515 249)"/><use href="#p" transform="translate(1080 350) scale(.75)"/><use href="#p" transform="translate(1350 185) scale(1.15)"/>' : '<path fill="none" stroke="'+ink+'" stroke-width="14" d="M0 516Q250 486 456 123Q800 854 1144 123Q1350 486 1600 516M456 110V720M1144 110V720M0 570H1600"/>'}
+    <text x="800" y="393" font-family="Georgia,serif" font-size="220" font-weight="bold" text-anchor="middle" fill="${ink}">${label}</text>
+    <path d="M778 690L486 900M822 690L1114 900" stroke="${glow}" stroke-width="6" opacity=".55"/>
+  </svg>`;
+  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+}
 var GAMES = [
-  { id:'gta5', title:'Grand Theft Auto V', img:'/img/gta5.jpg', href:'./jugar.html', genre:'Acción' },
-  { id:'gta4', title:'Grand Theft Auto IV', img:gta4Cover, href:'./jugar.html?game=gta4', genre:'Acción' },
-  { id:'simpsons', title:'The Simpsons: Hit & Run', img:'/img/simpsons.jpg', href:'/simpsons/', loader:true, genre:'Aventura' },
+  { id:'gta5', short:'GTA V', aliases:'GTA V GTA5 GTA 5 Grand Theft Auto 5', title:'Grand Theft Auto V', img:'/img/gta5.jpg', href:'./jugar.html', genre:'Acción' },
+  { id:'gta4', short:'GTA IV', title:'Grand Theft Auto IV', img:gta4Cover, href:'./jugar.html?game=gta4&v=bridge', genre:'Acción' },
+  {id:'gtasa', title:'Grand Theft Auto: San Andreas', short:'San Andreas', aliases:'GTA SA GTASA GTA San Andreas', img:skyline('SA','#75311e','#ffcb66','#281d23',true), href:'./jugar.html?game=gtasa', genre:'Acción'},
+  {id:'gtavc', title:'Grand Theft Auto: Vice City', short:'Vice City', aliases:'GTA VC GTAVC GTA Vice City', img:skyline('VC','#40227d','#ff92bb','#181634',true), href:'./jugar.html?game=gtavc', genre:'Acción'},
+  {id:'gta3', title:'Grand Theft Auto III', short:'GTA III', aliases:'GTA 3 GTA III GTA3 Grand Theft Auto 3', img:skyline('III','#1d3446','#ace1da','#101d29',false), href:'./jugar.html?game=gta3', genre:'Acción'},
+  { id:'simpsons', short:'Los Simpsons', title:'The Simpsons: Hit & Run', img:'/img/simpsons.jpg', href:'/simpsons/', loader:true, genre:'Aventura' },
   { id:'cyberpunk', title:'Cyberpunk 2077', img:'/img/cyberpunk.jpg', external:true, genre:'RPG',
     href:'https://cyberpunk2077.lol/game?ioShared=1&ioSharedMB=128&ioInflight=4&ioPersist=1&ioPersistMB=6144&binkRecycle=1&psoWarm=0&skipIntro=1&ioLookahead=16&behindLoad=0&floodKeep=1' }
 ];
@@ -240,7 +269,7 @@ function gameAvg(id){
     if (g.loader) a.dataset.game = g.id;
     if (g.external){ a.target = '_blank'; a.rel = 'noopener'; }
     info.appendChild(a); s.appendChild(info); slides.appendChild(s);
-    var p = el('button', 'pick' + (i === 0 ? ' on' : ''), g.title); p.type = 'button';
+    var p = el('button', 'pick' + (i === 0 ? ' on' : ''), g.short || g.title); p.type = 'button';
     p.addEventListener('click', function(){ go(i); });
     picker.appendChild(p);
   });
@@ -248,6 +277,7 @@ function gameAvg(id){
     var ss = slides.children, ps = picker.children;
     ss[cur].classList.remove('on'); ps[cur].classList.remove('on');
     cur = n; ss[cur].classList.add('on');
+    if(ps[cur].offsetLeft < picker.scrollLeft || ps[cur].offsetLeft + ps[cur].offsetWidth > picker.scrollLeft + picker.clientWidth) picker.scrollLeft = ps[cur].offsetLeft;
     void ps[cur].offsetWidth; ps[cur].classList.add('on');
     clearTimeout(timer); timer = setTimeout(function(){ go((cur + 1) % GAMES.length); }, 7000);
   }
@@ -258,7 +288,7 @@ var grid = document.getElementById('grid');
 function renderGrid(){
   grid.innerHTML = '';
   GAMES.forEach(function(g){
-    var a = el('a', 'card fade'); a.href = g.href; a.dataset.title = g.title + (g.id === 'gta4' ? ' GTA 4 GTA IV GTA4 Grand Theft Auto 4' : '');
+    var a = el('a', 'card fade'); a.href = g.href; a.dataset.title = g.title + ' ' + (g.aliases || '') + (g.id === 'gta4' ? ' GTA 4 GTA IV GTA4 Grand Theft Auto 4' : '');
     if (g.loader) a.dataset.game = g.id;
     if (g.external){ a.target = '_blank'; a.rel = 'noopener'; }
     var po = el('div', 'poster'), im = el('img'); im.src = g.img; im.alt = ''; im.loading = 'lazy';
@@ -290,7 +320,9 @@ document.getElementById('q').addEventListener('input', function(e){
     if (ok){ n++; c.style.display = ''; requestAnimationFrame(function(){ requestAnimationFrame(function(){ c.classList.remove('hide'); }); }); }
     else { c.classList.add('hide'); c._h = setTimeout(function(){ c.style.display = 'none'; }, 250); }
   });
-  document.getElementById('none').classList.toggle('on', n === 0);
+  const future = document.getElementById('future');
+  future.hidden = !'grand theft auto vi gta vi gta 6 gta6'.includes(t);
+  document.getElementById('none').classList.toggle('on', n === 0 && future.hidden);
 });
 
 function renderReviews(){
