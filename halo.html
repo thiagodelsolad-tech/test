@@ -17,14 +17,18 @@ small{color:#aaaab4;font-size:11px;letter-spacing:.1em;text-transform:uppercase}
 footer[hidden]{display:none}footer{text-align:center;padding:12px;display:grid;justify-items:center;gap:8px}
 @media(max-width:970px){main{display:flex;flex-direction:column;height:auto}#launcher{height:85dvh;min-height:450px}header{gap:10px;font-size:13px}footer{padding:8px 0}}
 [hidden]{display:none!important}
+button{font:inherit;color:#fff;background:#29354b;padding:9px 14px;border:0;border-radius:8px;cursor:pointer}button:hover{background:#354b71}
 </style>
-<header><a href="./index.html#juegos">← Biblioteca</a><strong>Halo: Combat Evolved</strong><a href="https://halo.damian.lol/" target="_blank" rel="noopener noreferrer">Abrir en otra pestaña ↗</a></header>
+<header><a href="./index.html#juegos">← Biblioteca</a><strong>Halo: Combat Evolved</strong><button id="full">Pantalla completa</button></header>
 <main>
 <iframe id="launcher" title="Halo: Combat Evolved · Multijugador" src="https://halo.damian.lol/" sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock" allow="fullscreen; gamepad; autoplay"></iframe>
-<aside><small>Publicidad</small><iframe id="square" title="Publicidad lateral" width="300" height="250" credentialless sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe></aside>
+<aside><small>Publicidad</small><iframe id="square" title="Publicidad lateral" width="300" height="250" credentialless sandbox="allow-scripts allow-same-origin"></iframe></aside>
 </main>
-<footer><small>Publicidad</small><iframe id="banner" title="Publicidad inferior" width="468" height="60" credentialless sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe></footer>
+<footer><small>Publicidad</small><iframe id="banner" title="Publicidad inferior" width="468" height="60" credentialless sandbox="allow-scripts allow-same-origin"></iframe></footer>
 <script>
+const full=document.querySelector('#full'), player=document.querySelector('#launcher');
+full.hidden=!document.fullscreenEnabled;
+full.onclick=()=>player.requestFullscreen().catch(()=>{full.hidden=true});
 function showAd(id,key){
   const frame=document.getElementById(id);
   const options={key,format:'iframe',width:Number(frame.width),height:Number(frame.height),params:{}};

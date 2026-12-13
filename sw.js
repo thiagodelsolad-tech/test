@@ -25,7 +25,7 @@ function isGamePage(path, base) {
 
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
-  if (url.origin === self.location.origin && /^\/jugar(?:\.html)?\/?$/.test(url.pathname) && event.request.mode === 'navigate') {
+  if (url.origin === self.location.origin && /^\/(?:jugar|gt4)(?:\.html)?\/?$/.test(url.pathname) && event.request.mode === 'navigate') {
     event.respondWith((async () => {
       const page = await fetch(event.request);
       if (!page.ok || page.redirected || !page.headers.get('Content-Type')?.includes('text/html')) return page;

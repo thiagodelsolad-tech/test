@@ -136,7 +136,7 @@
 </head>
 <body>
 
-<div class="ad-slot" id="ad-top"><iframe id="ad-728-top" width="728" height="90" scrolling="no"></iframe></div>
+<div class="ad-slot" id="ad-top"><iframe sandbox="allow-scripts allow-same-origin" credentialless id="ad-728-top" width="728" height="90" scrolling="no"></iframe></div>
 
 <header class="top">
   <div class="wrap">
@@ -185,7 +185,7 @@
   <footer>© 2026 Biblioteca</footer>
 </div>
 
-<div class="ad-slot" id="ad-bottom"><iframe id="ad-320-bottom" width="320" height="50" scrolling="no"></iframe></div>
+<div class="ad-slot" id="ad-bottom"><iframe sandbox="allow-scripts allow-same-origin" credentialless id="ad-320-bottom" width="320" height="50" scrolling="no"></iframe></div>
 
 <div id="loader" role="status"><div class="spin"></div><div class="txt" id="loaderText"></div></div>
 
@@ -212,8 +212,8 @@ var GAMES = [
   {id:'gtavc', title:'Grand Theft Auto: Vice City', short:'Vice City', aliases:'GTA VC GTAVC GTA Vice City', img:'/img/gtavc.jpg', href:'./jugar.html?game=gtavc', genre:'Acción'},
   {id:'gta3', title:'Grand Theft Auto III', short:'GTA III', aliases:'GTA 3 GTA III GTA3 Grand Theft Auto 3', img:'/img/gta3.jpg', href:'./jugar.html?game=gta3', genre:'Acción'},
   { id:'halo', short:'Halo CE', aliases:'Halo CE Halo 1 online multiplayer multijugador', title:'Halo: Combat Evolved', img:'/img/halo.jpg', href:'./halo.html', genre:'Acción · Online' },
-  { id:'cs16', short:'CS 1.6', aliases:'Counter Strike 1.6 CounterStrike CS CS16 CS 1.6 CS1.6 online multiplayer multijugador', title:'Counter-Strike 1.6', img:'/img/cs16.jpg', href:'https://play-cs.com/en/', external:true, genre:'Acción · Online' },
-  { id:'gt4', short:'GT 4', aliases:'GT4 GT 4 Gran Turismo IV PS2 autos coches carreras', title:'Gran Turismo 4', img:'/img/gt4.jpg', href:'https://bigpicture.playtab.fun/playing/gran-turismo-4', external:true, genre:'Carreras' },
+  { id:'cs16', short:'CS 1.6', aliases:'Counter Strike 1.6 CounterStrike CS CS16 CS 1.6 CS1.6 online multiplayer multijugador', title:'Counter-Strike 1.6', img:'/img/cs16.jpg', href:'./cs16.html', genre:'Acción · Online' },
+  { id:'gt4', short:'GT 4', aliases:'GT4 GT 4 Gran Turismo IV PS2 autos coches carreras', title:'Gran Turismo 4', img:'/img/gt4.jpg', href:'./gt4.html', genre:'Carreras · Requiere archivo' },
   { id:'simpsons', short:'Los Simpsons', title:'The Simpsons: Hit & Run', img:'/img/simpsons-cover.png', href:'/simpsons/', loader:true, genre:'Aventura' },
   { id:'cyberpunk', title:'Cyberpunk 2077', img:'/img/cyberpunk-cover.jpg', external:true, genre:'RPG',
     href:'https://cyberpunk2077.lol/game?ioShared=1&ioSharedMB=128&ioInflight=4&ioPersist=1&ioPersistMB=6144&binkRecycle=1&psoWarm=0&skipIntro=1&ioLookahead=16&behindLoad=0&floodKeep=1' }
@@ -241,7 +241,7 @@ function gameAvg(id){
     var info = el('div', 'info');
     info.appendChild(el('small', null, g.genre));
     info.appendChild(el('h2', null, g.title));
-    var a = el('a', 'play', g.external ? 'Jugar ↗' : 'Jugar'); a.href = g.href;
+    var a = el('a', 'play', g.id==='gt4' ? 'Usar mi disco' : g.external ? 'Jugar ↗' : 'Jugar'); a.href = g.href;
     if (g.loader) a.dataset.game = g.id;
     if (g.external){ a.target = '_blank'; a.rel = 'noopener noreferrer'; a.title = 'Se abre en otra pestaña'; a.setAttribute('aria-label', 'Jugar a ' + g.title + ' en otra pestaña'); }
     info.appendChild(a); s.appendChild(info); slides.appendChild(s);
@@ -268,7 +268,7 @@ function renderGrid(){
     if (g.loader) a.dataset.game = g.id;
     if (g.external){ a.target = '_blank'; a.rel = 'noopener noreferrer'; a.title = 'Se abre en otra pestaña'; }
     var po = el('div', 'poster'), im = el('img'); im.src = g.img; im.alt = ''; im.loading = 'lazy';
-    po.appendChild(im); a.appendChild(po); a.appendChild(el('div', 't', g.title));
+    po.appendChild(im); a.appendChild(po); a.appendChild(el('div', 't', g.title + (g.id==='gt4' ? ' · Requiere archivo' : '')));
     var meta = el('div', 'g'), avg = gameAvg(g.id);
     if (avg){ meta.appendChild(el('span', 'star', '★')); meta.appendChild(document.createTextNode(' ' + avg.toFixed(1) + ' · ')); }
     meta.appendChild(document.createTextNode(g.genre));
