@@ -32,9 +32,9 @@ footer[hidden]{display:none}footer{text-align:center;padding:12px;display:grid;j
 <section id="start4" hidden>
 <small>FivePlay · Instalación inicial de 6,5 GB</small>
 <h1>Grand Theft Auto IV</h1>
-<p>Abre FivePlay en otra pestaña para instalar y jugar directamente. Si prefieres quedarte en la biblioteca, usa el modo integrado. El navegador puede guardar los datos de cada modo por separado.</p>
+<p>Usa el puente de la biblioteca para jugar aquí o abre FivePlay en otra pestaña. El navegador puede guardar los datos de cada modo por separado.</p>
 <div class="actions"><a id="open4" href="https://gta4.fiveplay.lol/" target="_blank" rel="noopener noreferrer">Abrir FivePlay ↗</a>
-<button id="embed4">Jugar aquí</button></div>
+<button id="embed4">Jugar aquí con el puente</button></div>
 <p id="status4" role="status">Comprobando la conexión con el servidor de descarga…</p>
 <button id="check4">Repetir comprobación</button>
 </section>
@@ -42,7 +42,28 @@ footer[hidden]{display:none}footer{text-align:center;padding:12px;display:grid;j
 <script>
 const launcher = document.getElementById('launcher');
 const directLink = document.querySelector('header a:last-child');
-if (new URLSearchParams(location.search).get('game') === 'gta4') {
+const game = new URLSearchParams(location.search).get('game') || 'gta5';
+const classic = new Map([
+  ['gtasa', ['Grand Theft Auto: San Andreas','https://gtasa.fiveplay.lol/']],
+  ['gtavc', ['Grand Theft Auto: Vice City','https://vc.fiveplay.lol/']],
+  ['gta3', ['Grand Theft Auto III','https://gta3.fiveplay.lol/']],
+  ['gta5v1', ['Grand Theft Auto V · V1','https://fiveplay.lol/v1.html']]
+]);
+if (classic.has(game)) {
+  const [name,source] = classic.get(game);
+  document.title = name + ' · Biblioteca';
+  document.querySelector('header strong').textContent = name;
+  launcher.title = name;
+  directLink.href = source;
+  launcher.src = source;
+}
+if (game === 'gta5' || game === 'gta5v1') {
+  const alt = document.createElement('a');
+  alt.href = game === 'gta5' ? './jugar.html?game=gta5v1' : './jugar.html';
+  alt.textContent = game === 'gta5' ? 'Cambiar a V1' : 'Cambiar a V2';
+  directLink.before(alt);
+}
+if (game === 'gta4') {
   document.title = 'Grand Theft Auto IV · Biblioteca';
   document.querySelector('header strong').textContent = 'Grand Theft Auto IV';
   launcher.title = 'FivePlay · GTA IV';
@@ -61,7 +82,7 @@ if (new URLSearchParams(location.search).get('game') === 'gta4') {
     probe = new AbortController();
     const timer = setTimeout(() => probe.abort(), 12000);
     try {
-      const res = await fetch('https://cdn.fiveplay.lol/gta4/iso/gta4.iso', {
+      const res = await fetch('https://biblioteca-gta4.thiagodelsolad.workers.dev/iso/gta4.iso', {
         headers:{Range:'bytes=1048576-1048639'}, credentials:'omit', cache:'no-store', signal:probe.signal
       });
       if (res.status !== 206 || !res.headers.get('content-range')?.startsWith('bytes 1048576-1048639/')) {
@@ -70,7 +91,7 @@ if (new URLSearchParams(location.search).get('game') === 'gta4') {
       }
       const bytes = await res.arrayBuffer();
       if (bytes.byteLength !== 64) throw Error('size');
-      status.textContent = 'El servidor respondió a la prueba de 64 bytes. La instalación empieza al abrir el juego.';
+      status.textContent = 'El puente respondió a la prueba de 64 bytes. La instalación empieza al abrir el juego.';
     } catch {
       status.textContent = 'No se pudo verificar la descarga por bloques. Prueba abrir FivePlay directamente.';
     } finally {
@@ -83,7 +104,7 @@ if (new URLSearchParams(location.search).get('game') === 'gta4') {
     probe?.abort();
     panel.hidden = true;
     launcher.hidden = false;
-    launcher.src = directLink.href;
+    launcher.src = 'https://biblioteca-gta4.thiagodelsolad.workers.dev/';
     directLink.textContent = 'Volver a elegir modo';
   };
   directLink.onclick = event => {
@@ -98,7 +119,7 @@ if (new URLSearchParams(location.search).get('game') === 'gta4') {
     }
   };
   if (window.crossOriginIsolated || !('serviceWorker' in navigator) || sessionStorage.getItem('gta-retry')) checkServer();
-} else {
+} else if (!classic.has(game)) {
   launcher.src = directLink.href;
 }
 </script>
