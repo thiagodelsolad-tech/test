@@ -40,7 +40,7 @@
   .play{display:inline-block;background:var(--text);color:#111;font-weight:600;padding:11px 26px;border-radius:6px;transition:background .15s}
   .play:hover{background:#fff}
   .picker{overflow-x:auto;scrollbar-width:thin;position:absolute;z-index:3;left:40px;right:40px;bottom:24px;display:flex;gap:10px}
-  .pick{flex:1 0 107px;white-space:nowrap;background:rgba(255,255,255,.08);border:0;border-radius:6px;padding:10px 12px;cursor:pointer;text-align:left;font-size:13px;font-weight:600;position:relative;overflow:hidden;opacity:.65;transition:opacity .2s}
+  .pick{flex:1 0 auto;white-space:nowrap;background:rgba(255,255,255,.08);border:0;border-radius:6px;padding:10px 12px;cursor:pointer;text-align:left;font-size:13px;font-weight:600;position:relative;overflow:hidden;opacity:.65;transition:opacity .2s}
   .pick:hover,.pick.on{opacity:1}
   .pick::after{content:'';position:absolute;left:0;bottom:0;height:2px;width:100%;background:var(--text);transform:scaleX(0);transform-origin:left}
   .pick.on::after{animation:prog 7s linear forwards}
@@ -211,6 +211,9 @@ var GAMES = [
   {id:'gtasa', title:'Grand Theft Auto: San Andreas', short:'San Andreas', aliases:'GTA SA GTASA GTA San Andreas', img:'/img/gtasa.jpg', href:'./jugar.html?game=gtasa', genre:'Acción'},
   {id:'gtavc', title:'Grand Theft Auto: Vice City', short:'Vice City', aliases:'GTA VC GTAVC GTA Vice City', img:'/img/gtavc.jpg', href:'./jugar.html?game=gtavc', genre:'Acción'},
   {id:'gta3', title:'Grand Theft Auto III', short:'GTA III', aliases:'GTA 3 GTA III GTA3 Grand Theft Auto 3', img:'/img/gta3.jpg', href:'./jugar.html?game=gta3', genre:'Acción'},
+  { id:'halo', short:'Halo CE', aliases:'Halo CE Halo 1 online multiplayer multijugador', title:'Halo: Combat Evolved', img:'/img/halo.jpg', href:'./halo.html', genre:'Acción · Online' },
+  { id:'cs16', short:'CS 1.6', aliases:'Counter Strike CS CS16 CS 1.6 CS1.6 online multiplayer multijugador', title:'Counter-Strike 1.6', img:'/img/cs16.jpg', href:'https://play-cs.com/en/', external:true, genre:'Acción · Online' },
+  { id:'gt4', short:'GT 4', aliases:'GT4 GT 4 Gran Turismo IV PS2 autos coches carreras', title:'Gran Turismo 4', img:'/img/gt4.jpg', href:'https://bigpicture.playtab.fun/playing/gran-turismo-4', external:true, genre:'Carreras' },
   { id:'simpsons', short:'Los Simpsons', title:'The Simpsons: Hit & Run', img:'/img/simpsons-cover.png', href:'/simpsons/', loader:true, genre:'Aventura' },
   { id:'cyberpunk', title:'Cyberpunk 2077', img:'/img/cyberpunk-cover.jpg', external:true, genre:'RPG',
     href:'https://cyberpunk2077.lol/game?ioShared=1&ioSharedMB=128&ioInflight=4&ioPersist=1&ioPersistMB=6144&binkRecycle=1&psoWarm=0&skipIntro=1&ioLookahead=16&behindLoad=0&floodKeep=1' }
@@ -238,9 +241,9 @@ function gameAvg(id){
     var info = el('div', 'info');
     info.appendChild(el('small', null, g.genre));
     info.appendChild(el('h2', null, g.title));
-    var a = el('a', 'play', 'Jugar'); a.href = g.href;
+    var a = el('a', 'play', g.external ? 'Jugar ↗' : 'Jugar'); a.href = g.href;
     if (g.loader) a.dataset.game = g.id;
-    if (g.external){ a.target = '_blank'; a.rel = 'noopener'; }
+    if (g.external){ a.target = '_blank'; a.rel = 'noopener noreferrer'; a.title = 'Se abre en otra pestaña'; }
     info.appendChild(a); s.appendChild(info); slides.appendChild(s);
     var p = el('button', 'pick' + (i === 0 ? ' on' : ''), g.short || g.title); p.type = 'button';
     p.addEventListener('click', function(){ go(i); });
@@ -263,7 +266,7 @@ function renderGrid(){
   GAMES.forEach(function(g){
     var a = el('a', 'card fade'); a.href = g.href; a.dataset.title = g.title + ' ' + (g.aliases || '') + (g.id === 'gta4' ? ' GTA 4 GTA IV GTA4 Grand Theft Auto 4' : '');
     if (g.loader) a.dataset.game = g.id;
-    if (g.external){ a.target = '_blank'; a.rel = 'noopener'; }
+    if (g.external){ a.target = '_blank'; a.rel = 'noopener noreferrer'; a.title = 'Se abre en otra pestaña'; }
     var po = el('div', 'poster'), im = el('img'); im.src = g.img; im.alt = ''; im.loading = 'lazy';
     po.appendChild(im); a.appendChild(po); a.appendChild(el('div', 't', g.title));
     var meta = el('div', 'g'), avg = gameAvg(g.id);
