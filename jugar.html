@@ -16,20 +16,29 @@ aside{display:flex;align-items:center;justify-content:center;flex-direction:colu
 small{color:#aaaab4;font-size:11px;letter-spacing:.1em;text-transform:uppercase}
 footer[hidden]{display:none}footer{text-align:center;padding:12px;display:grid;justify-items:center;gap:8px}
 @media(max-width:970px){main{display:flex;flex-direction:column;height:auto}#launcher{height:85dvh;min-height:450px}header{gap:10px;font-size:13px}footer{padding:8px 0}}
-#help4{padding:9px 18px;background:#171b22;color:#c9d1de;line-height:1.5}
-#help4 summary{cursor:pointer;color:#a9ceff}
-#help4 p{margin:8px 0;max-width:78ch}
-#help4 button{border:1px solid #6388ba;border-radius:6px;background:#233653;color:white;padding:8px 14px;cursor:pointer}
+[hidden]{display:none!important}
+#start4{display:grid;place-content:center;justify-items:start;padding:clamp(18px,5vw,80px);background:radial-gradient(ellipse at 90% 0,#403338,transparent 65%),#131925;min-height:420px}
+#start4 h1{font-size:clamp(30px,5vw,64px);letter-spacing:-.05em;margin:10px 0}
+#start4 p{max-width:52ch;color:#bfcbdf;line-height:1.55}
+#start4 .actions{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}
+#start4 a,button{font:inherit;border:1px solid #506074;color:white;background:#202c40;border-radius:8px;padding:12px 16px;cursor:pointer}
+#start4 a{background:#235fc6;border-color:#3479ea}
+#start4 button:hover,#start4 a:hover{filter:brightness(1.2)}
+#start4 #status4{font-size:13px;color:#91c9ff}
+#start4 #check4{padding:0;background:none;border:none;text-decoration:underline;font-size:13px}
 </style>
 <header><a href="./index.html#juegos">← Biblioteca</a><strong>Grand Theft Auto V</strong><a href="https://v2.fiveplay.lol/launcher.html" target="_blank" rel="noopener noreferrer">¿No carga? Abrir en FivePlay ↗</a></header>
-<details id="help4" hidden>
-<summary>GTA IV · 6,5 GB · ¿Sigue en 0 / 0 MiB?</summary>
-<p>FivePlay primero lee el disco. Si ves una velocidad junto a “Reading the disc”, déjalo avanzar aunque el registro marque cero.</p>
-<p>Si pasan dos minutos sin velocidad ni progreso, reintenta. Esto reinicia el juego y puede interrumpir una descarga activa.</p>
-<button type="button" id="retry4">Reintentar carga de GTA IV</button>
-</details>
 <main>
-<iframe id="launcher" title="FivePlay · GTA V" sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-downloads" allow="fullscreen; gamepad; autoplay; cross-origin-isolated" allowfullscreen></iframe>
+<section id="start4" hidden>
+<small>FivePlay · Instalación inicial de 6,5 GB</small>
+<h1>Grand Theft Auto IV</h1>
+<p>Abre FivePlay en otra pestaña para instalar y jugar directamente. Si prefieres quedarte en la biblioteca, usa el modo integrado. El navegador puede guardar los datos de cada modo por separado.</p>
+<div class="actions"><a id="open4" href="https://gta4.fiveplay.lol/" target="_blank" rel="noopener noreferrer">Abrir FivePlay ↗</a>
+<button id="embed4">Jugar aquí</button></div>
+<p id="status4" role="status">Comprobando la conexión con el servidor de descarga…</p>
+<button id="check4">Repetir comprobación</button>
+</section>
+<iframe id="launcher" title="FivePlay · GTA V" sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-downloads" allow="fullscreen; gamepad; autoplay; cross-origin-isolated" ></iframe>
 <script>
 const launcher = document.getElementById('launcher');
 const directLink = document.querySelector('header a:last-child');
@@ -37,16 +46,61 @@ if (new URLSearchParams(location.search).get('game') === 'gta4') {
   document.title = 'Grand Theft Auto IV · Biblioteca';
   document.querySelector('header strong').textContent = 'Grand Theft Auto IV';
   launcher.title = 'FivePlay · GTA IV';
-  const help = document.getElementById('help4');
-  help.hidden = false;
-  document.getElementById('retry4').onclick = () => {
-    help.open = false;
-    launcher.src = 'https://gta4.fiveplay.lol/';
-    help.querySelector('summary').focus();
+  const panel = document.getElementById('start4');
+  const status = document.getElementById('status4');
+  const test = document.getElementById('check4');
+  const embed = document.getElementById('embed4');
+  directLink.href = document.getElementById('open4').href;
+  directLink.textContent = 'Abrir FivePlay ↗';
+  panel.hidden = false;
+  launcher.hidden = true;
+  let probe;
+  async function checkServer() {
+    test.disabled = true;
+    status.textContent = 'Comprobando la lectura por bloques…';
+    probe = new AbortController();
+    const timer = setTimeout(() => probe.abort(), 12000);
+    try {
+      const res = await fetch('https://cdn.fiveplay.lol/gta4/iso/gta4.iso', {
+        headers:{Range:'bytes=1048576-1048639'}, credentials:'omit', cache:'no-store', signal:probe.signal
+      });
+      if (res.status !== 206 || !res.headers.get('content-range')?.startsWith('bytes 1048576-1048639/')) {
+        await res.body?.cancel();
+        throw Error('range');
+      }
+      const bytes = await res.arrayBuffer();
+      if (bytes.byteLength !== 64) throw Error('size');
+      status.textContent = 'El servidor respondió a la prueba de 64 bytes. La instalación empieza al abrir el juego.';
+    } catch {
+      status.textContent = 'No se pudo verificar la descarga por bloques. Prueba abrir FivePlay directamente.';
+    } finally {
+      clearTimeout(timer);
+      test.disabled = false;
+    }
+  }
+  test.onclick = checkServer;
+  embed.onclick = () => {
+    probe?.abort();
+    panel.hidden = true;
+    launcher.hidden = false;
+    launcher.src = directLink.href;
+    directLink.textContent = 'Volver a elegir modo';
   };
-  directLink.href = 'https://gta4.fiveplay.lol/';
+  directLink.onclick = event => {
+    if (panel.hidden) {
+      event.preventDefault();
+      launcher.removeAttribute('src');
+      launcher.hidden = true;
+      panel.hidden = false;
+      directLink.textContent = 'Abrir FivePlay ↗';
+      embed.focus();
+      if (!test.disabled) checkServer();
+    }
+  };
+  if (window.crossOriginIsolated || !('serviceWorker' in navigator) || sessionStorage.getItem('gta-retry')) checkServer();
+} else {
+  launcher.src = directLink.href;
 }
-launcher.src = directLink.href;
 </script>
 <aside><small>Publicidad</small><iframe id="square" title="Publicidad lateral" width="300" height="250" credentialless sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe></aside>
 </main>
@@ -61,7 +115,9 @@ if (!window.crossOriginIsolated && 'serviceWorker' in navigator) {
     } else {
       document.querySelector('header a:last-child').textContent = 'Sin memoria aislada · Abrir en FivePlay ↗';
     }
-  }).catch(console.error);
+  }).catch(() => {
+    if (!document.getElementById('start4').hidden) document.getElementById('check4').click();
+  });
 } else if (window.crossOriginIsolated) {
   sessionStorage.removeItem('gta-retry');
 }
