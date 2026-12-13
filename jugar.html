@@ -55,7 +55,7 @@ if (classic.has(game)) {
   document.querySelector('header strong').textContent = name;
   launcher.title = name;
   directLink.href = source;
-  launcher.src = source;
+  launcher.src = game === 'gtavc' ? 'https://biblioteca-vc.thiagodelsolad.workers.dev/' : source;
 }
 if (game === 'gta5' || game === 'gta5v1') {
   const alt = document.createElement('a');
