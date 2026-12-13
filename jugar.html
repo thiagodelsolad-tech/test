@@ -16,8 +16,18 @@ aside{display:flex;align-items:center;justify-content:center;flex-direction:colu
 small{color:#aaaab4;font-size:11px;letter-spacing:.1em;text-transform:uppercase}
 footer[hidden]{display:none}footer{text-align:center;padding:12px;display:grid;justify-items:center;gap:8px}
 @media(max-width:970px){main{display:flex;flex-direction:column;height:auto}#launcher{height:85dvh;min-height:450px}header{gap:10px;font-size:13px}footer{padding:8px 0}}
+#help4{padding:9px 18px;background:#171b22;color:#c9d1de;line-height:1.5}
+#help4 summary{cursor:pointer;color:#a9ceff}
+#help4 p{margin:8px 0;max-width:78ch}
+#help4 button{border:1px solid #6388ba;border-radius:6px;background:#233653;color:white;padding:8px 14px;cursor:pointer}
 </style>
 <header><a href="./index.html#juegos">← Biblioteca</a><strong>Grand Theft Auto V</strong><a href="https://v2.fiveplay.lol/launcher.html" target="_blank" rel="noopener noreferrer">¿No carga? Abrir en FivePlay ↗</a></header>
+<details id="help4" hidden>
+<summary>GTA IV · 6,5 GB · ¿Sigue en 0 / 0 MiB?</summary>
+<p>FivePlay primero lee el disco. Si ves una velocidad junto a “Reading the disc”, déjalo avanzar aunque el registro marque cero.</p>
+<p>Si pasan dos minutos sin velocidad ni progreso, reintenta. Esto reinicia el juego y puede interrumpir una descarga activa.</p>
+<button type="button" id="retry4">Reintentar carga de GTA IV</button>
+</details>
 <main>
 <iframe id="launcher" title="FivePlay · GTA V" sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-downloads" allow="fullscreen; gamepad; autoplay; cross-origin-isolated" allowfullscreen></iframe>
 <script>
@@ -27,6 +37,13 @@ if (new URLSearchParams(location.search).get('game') === 'gta4') {
   document.title = 'Grand Theft Auto IV · Biblioteca';
   document.querySelector('header strong').textContent = 'Grand Theft Auto IV';
   launcher.title = 'FivePlay · GTA IV';
+  const help = document.getElementById('help4');
+  help.hidden = false;
+  document.getElementById('retry4').onclick = () => {
+    help.open = false;
+    launcher.src = 'https://gta4.fiveplay.lol/';
+    help.querySelector('summary').focus();
+  };
   directLink.href = 'https://gta4.fiveplay.lol/';
 }
 launcher.src = directLink.href;
