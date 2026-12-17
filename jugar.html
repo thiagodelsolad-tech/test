@@ -55,7 +55,13 @@ const classic = new Map([
 ]);
 const notice=document.getElementById('notice');
 const temporary=game==='gta5' && new URLSearchParams(location.search).get('temporal')==='1';
-const normal='./jugar.html?v=17';
+const normal='./jugar.html?v=18';
+const useCache=game==='gta5' && !temporary && new URLSearchParams(location.search).get('cache')==='1';
+if(game==='gta5'&&!useCache){
+  const url=new URL(directLink.href);
+  url.searchParams.set('nocache','1');
+  directLink.href=url.href;
+}
 function message(text){
   notice.hidden=false;
   notice.textContent=text;
@@ -63,6 +69,12 @@ function message(text){
 function help(){
   message('Si la carga se detiene, cierra otras pestañas del juego y pulsa Reintentar. Esto reinicia el juego y se pierde el progreso sin guardar.');
   if(game==='gta5'){
+    if(!temporary){
+      const switchMode=document.createElement('a');
+      switchMode.href=useCache?normal:normal+'&cache=1';
+      switchMode.textContent=useCache?'Reiniciar sin caché':'Reiniciar con caché';
+      notice.append(document.createElement('br'),useCache?'Si se detiene en 0 %, prueba sin caché. ':'Los archivos del juego se descargan de nuevo para evitar bloqueos. Si quieres ahorrar datos, puedes volver a usar la caché. ',switchMode);
+    }
     notice.append(document.createElement('br'),'Si sigue en 0 MiB, prueba el modo temporal en Chrome o Edge. Usa almacenamiento separado. Tus partidas habituales no aparecen aquí y los cambios temporales se pierden al salir. ');
     const a=document.createElement('a');
     a.href=temporary?normal:normal+'&temporal=1';
@@ -118,7 +130,7 @@ if (classic.has(game)) {
 }
 if (game === 'gta5' || game === 'gta5v1') {
   const alt = document.createElement('a');
-  alt.href = game === 'gta5' ? './jugar.html?game=gta5v1' : './jugar.html';
+  alt.href = game === 'gta5' ? './jugar.html?game=gta5v1' : normal;
   alt.textContent = game === 'gta5' ? 'Cambiar a V1' : 'Cambiar a V2';
   directLink.before(alt);
 }
