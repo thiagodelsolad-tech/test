@@ -45,7 +45,7 @@ header button{font-size:13px;padding:6px 10px}
 <iframe id="launcher" title="FivePlay · GTA V" sandbox="allow-scripts allow-same-origin allow-forms allow-pointer-lock allow-downloads" allow="fullscreen; gamepad; autoplay; cross-origin-isolated" ></iframe>
 <script>
 const launcher = document.getElementById('launcher');
-const directLink = document.querySelector('header a:last-child');
+const directLink = document.querySelector('header a:last-of-type');
 const game = new URLSearchParams(location.search).get('game') || 'gta5';
 const classic = new Map([
   ['gtasa', ['Grand Theft Auto: San Andreas','https://gtasa.fiveplay.lol/']],
@@ -182,7 +182,7 @@ if (game === 'gta4') {
   launcher.src = directLink.href;
 }
 }
-boot().catch(()=>message("No se pudo iniciar el juego. Pulsa Reintentar."));
+boot().catch(error=>{console.error(error);message("No se pudo iniciar el juego. Pulsa Reintentar.");});
 </script>
 <aside><small>Publicidad</small><iframe id="square" title="Publicidad lateral" width="300" height="250" credentialless sandbox="allow-scripts allow-same-origin"></iframe></aside>
 </main>
