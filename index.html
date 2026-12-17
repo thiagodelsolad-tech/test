@@ -3,161 +3,106 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Biblioteca</title>
-<style>
-  :root{--bg:#0d0d10;--panel:#16161a;--raised:#1e1e23;--line:#2a2a30;--text:#ececef;--muted:#8d8d96;--accent:#3d8bff;--star:#f2b933}
-  *{margin:0;padding:0;box-sizing:border-box}
-  html{scroll-behavior:smooth;scroll-padding-top:72px}
-  body{background:var(--bg);color:var(--text);font:15px/1.5 "Segoe UI",system-ui,-apple-system,Arial,sans-serif;-webkit-font-smoothing:antialiased}
-  a{color:inherit;text-decoration:none}
-  button,input,select,textarea{font:inherit;color:inherit}
-  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-  .wrap{max-width:1280px;margin:0 auto;padding:0 32px}
-
-  .ad-slot{display:flex;justify-content:center;background:var(--panel)}
-  .ad-slot iframe{border:0;display:block;max-width:100%}
-  #ad-top,#ad-bottom{padding:10px 0}
-
-  .top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
-  .top .wrap{display:flex;align-items:center;gap:32px;height:60px}
-  .logo{font-weight:700;font-size:16px;letter-spacing:.02em}
-  .links{display:flex;gap:22px;flex:1}
-  .links a{color:var(--muted);font-size:14px;transition:color .15s}
-  .links a:hover{color:var(--text)}
-  .search input{width:220px;height:34px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:0 12px;outline:none;font-size:14px;transition:border-color .15s,width .25s}
-  .search input:focus{border-color:var(--accent);width:280px}
-  .search input::placeholder{color:var(--muted)}
-
-  .hero{position:relative;margin-top:24px;height:480px;border-radius:8px;overflow:hidden;background:var(--panel)}
-  .slide{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .7s,visibility 0s .7s}
-  .slide.on{opacity:1;visibility:visible;transition:opacity .7s}
-  .slide::before{content:'';position:absolute;inset:-32px;background:var(--cover) center 36%/cover;filter:blur(20px) saturate(1.3);opacity:.72}
-  .slide::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#0b0c10ed,transparent 94%),linear-gradient(0deg,#0b0c10e6,transparent 48%)}
-  .slide img{position:absolute;z-index:1;top:5%;right:10%;height:76%;max-width:36%;object-fit:contain;filter:drop-shadow(0 12px 22px #0008)}
-  .slide .info{position:absolute;z-index:2;left:6%;width:46%;top:43%;transform:translateY(-50%)}
-  .slide small{color:#c9c9d0;font-size:13px;letter-spacing:.06em;text-transform:uppercase}
-  .slide h2{font-size:40px;font-weight:700;letter-spacing:-.02em;margin:6px 0 20px}
-  .play{display:inline-block;background:var(--text);color:#111;font-weight:600;padding:11px 26px;border-radius:6px;transition:background .15s}
-  .play:hover{background:#fff}
-  .picker{overflow-x:auto;scrollbar-width:thin;position:absolute;z-index:3;left:40px;right:40px;bottom:24px;display:flex;gap:10px}
-  .pick{flex:1 0 auto;white-space:nowrap;background:rgba(255,255,255,.08);border:0;border-radius:6px;padding:10px 12px;cursor:pointer;text-align:left;font-size:13px;font-weight:600;position:relative;overflow:hidden;opacity:.65;transition:opacity .2s}
-  .pick:hover,.pick.on{opacity:1}
-  .pick::after{content:'';position:absolute;left:0;bottom:0;height:2px;width:100%;background:var(--text);transform:scaleX(0);transform-origin:left}
-  .pick.on::after{animation:prog 7s linear forwards}
-  @keyframes prog{to{transform:scaleX(1)}}
-
-  section{padding-top:64px}
-  .head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:20px}
-  .head h3{font-size:22px;font-weight:700;letter-spacing:-.01em}
-  .head small{color:var(--muted);font-size:13px}
-
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:26px 20px}
-  .card{display:block;transition:opacity .25s,transform .25s}
-  .card.hide{opacity:0;transform:scale(.95);pointer-events:none}
-  .poster{aspect-ratio:4/5;border-radius:6px;overflow:hidden;background:var(--raised);transition:transform .25s,box-shadow .25s}
-  .poster img{width:100%;height:100%;object-fit:contain;display:block;background:#09090b}
-  .card:hover .poster{transform:translateY(-4px);box-shadow:0 10px 24px rgba(0,0,0,.5)}
-  .card .t{margin-top:10px;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .card .g{color:var(--muted);font-size:13px}
-  .star{color:var(--star)}
-  .none{display:none;color:var(--muted)}
-  .none.on{display:block}
-
-  .rev{display:grid;grid-template-columns:260px 1fr;gap:40px;align-items:start}
-  .avg{font-size:48px;font-weight:700;line-height:1}
-  .stars{color:#44444c;letter-spacing:2px;margin-top:6px}
-  .stars b{color:var(--star);font-weight:400}
-  .sum small{display:block;color:var(--muted);margin-top:4px;font-size:13px}
-  .bars{margin-top:18px;display:grid;gap:7px}
-  .bar{display:grid;grid-template-columns:10px 1fr 20px;gap:10px;align-items:center;font-size:12px;color:var(--muted)}
-  .bar div{height:4px;background:var(--raised);border-radius:2px;overflow:hidden}
-  .bar i{display:block;height:100%;width:0;background:var(--star);transition:width .8s}
-  .list{display:grid;gap:0}
-  .r{padding:18px 0;border-top:1px solid var(--line)}
-  .r:first-child{border-top:0;padding-top:0}
-  .r .top2{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
-  .r strong{font-size:14px}
-  .r .gm{color:var(--muted);font-size:13px}
-  .r .stars{margin:0 0 0 auto;font-size:13px}
-  .r p{color:#c2c2ca;margin-top:6px;font-size:14px;overflow-wrap:anywhere}
-  .empty{color:var(--muted);padding:6px 0 4px}
-
-  form{margin-top:28px;padding-top:24px;border-top:1px solid var(--line);display:grid;gap:10px;max-width:560px}
-  form h4{font-size:15px}
-  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  form input,form select,form textarea{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:9px 12px;outline:none;transition:border-color .15s}
-  form textarea{resize:vertical;min-height:80px}
-  form input:focus,form select:focus,form textarea:focus{border-color:var(--accent)}
-  .pstars{display:flex;gap:2px}
-  .pstars button{background:none;border:0;cursor:pointer;font-size:24px;line-height:1;color:#44444c;transition:color .15s}
-  .pstars button.on{color:var(--star)}
-  .send{justify-self:start;background:var(--accent);border:0;border-radius:6px;padding:10px 22px;font-weight:600;cursor:pointer;color:#fff;transition:background .15s}
-  .send:hover{background:#5a9dff}
-  .msg{font-size:13px;color:var(--muted);min-height:18px}
-
-  footer{margin-top:72px;padding:24px 0 30px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
-
-  .fade{opacity:0;transform:translateY(14px);transition:opacity .5s,transform .5s}
-  .fade.in{opacity:1;transform:none}
-
-  #loader{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
-  #loader.on{opacity:1;visibility:visible;transition:opacity .3s}
-  #loader .spin{width:28px;height:28px;border-radius:50%;border:3px solid var(--raised);border-top-color:var(--text);animation:spin .8s linear infinite}
-  #loader .txt{color:var(--muted);font-size:14px}
-  @keyframes spin{to{transform:rotate(360deg)}}
-
-  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.fade{opacity:1;transform:none}}
-  @media (max-width:860px){
-    .wrap{padding:0 16px}
-    .links{display:none}
-    .top .wrap{gap:12px}
-    .top .logo{flex:1}
-    .search input,.search input:focus{width:150px}
-    .hero{height:400px}
-    .slide .info{left:5%;width:46%}
-    .slide img{right:5%;max-width:41%;height:68%;top:8%}
-    .slide h2{font-size:28px}
-    .picker{left:14px;right:14px;overflow-x:auto}
-    .pick{flex:0 0 150px}
-    .rev{grid-template-columns:1fr;gap:28px}
-    .row{grid-template-columns:1fr}
-    .grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:20px 12px}
-    section{padding-top:48px}
-  }
-  @media(max-width:540px){
-    .hero{height:480px}
-    .slide img{top:16px;right:0;left:0;margin:auto;height:235px;max-width:90%}
-    .slide .info{top:266px;left:4%;width:92%;text-align:center;transform:none}
-    .slide small{display:none}
-    .slide h2{font-size:22px;line-height:1.2;margin:0 auto 14px}
-    .play{padding:9px 28px}
-  }
-</style>
-</head>
-<body>
-
+<title>APK Projects · Biblioteca</title>
+<style>*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#0e1014;--lime:#c1fa66;--muted:#a0a5b0;--edge:#292d35;--panel:#191c22}
+body,h1,h2,h3,h4,p{margin:0}
+body{background:var(--bg);color:#f6f7fa;font:15px/1.5 "Segoe UI",system-ui,sans-serif}
+a,button{color:inherit;text-decoration:none;cursor:pointer}
+button,input,textarea,select{font:inherit;border:0;background:none;padding:0}
+a,button,.row,.head,.nav,.links,.search,.actions,.filters,.top2,.controls,.meta,.pager{display:flex;align-items:center;gap:10px}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8;flex:none}
+button,a{transition:color .18s,background .18s,transform .18s}
+:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
+[hidden]{display:none!important}
+.wrap{width:min(1320px,91%);margin:auto}
+header{border-bottom:1px solid var(--edge);margin-bottom:26px}
+.nav{height:76px;gap:clamp(24px,5vw,86px)}
+.logo{font:900 italic 23px Arial,sans-serif;letter-spacing:-1.3px;gap:0;white-space:nowrap}
+.logo b{color:var(--lime);font-weight:900}
+.logo svg{color:var(--lime);width:36px;height:34px;margin-right:8px;stroke:none;fill:currentColor}
+.links{gap:30px;font-size:14px;font-weight:600;color:var(--muted)}
+.links a:hover,.links a.active,.filters button:hover{color:var(--lime)}
+.search{margin-left:auto;background:#1a1d23;color:var(--muted);padding:0 14px;border-radius:12px;height:42px;width:min(28vw,320px);border:1px solid var(--edge)}
+.search input{width:100%;min-width:0;color:white;font-size:14px;outline:none}
+.search:focus-within{border-color:var(--lime)}
+.hero{position:relative;isolation:isolate;overflow:hidden;min-height:360px;height:clamp(370px,32vw,465px);border-radius:23px;background:#1c2329;display:flex;align-items:center;padding:0 5%}
+.hero>img,.hero:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:66% center;z-index:-2}
+.hero:after{content:"";background:linear-gradient(90deg,#090c11ed,#0a0d12a8 33%,transparent 74%),linear-gradient(0deg,#080a0f85,transparent 40%);z-index:-1}
+.tag{color:var(--lime);font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase;display:flex;align-items:center;gap:9px}
+.tag:before{content:"";width:24px;height:3px;background:currentColor}
+h1{font:900 clamp(45px,5.1vw,76px)/.98 Arial,sans-serif;letter-spacing:-.06em;margin:18px 0;max-width:10ch;text-wrap:balance}
+.meta{font-size:14px;color:#eff1f5;font-weight:500}
+.meta i{width:4px;height:4px;border-radius:50%;background:#aaa}
+.actions{margin-top:25px}
+.primary,.send{background:var(--lime);color:#12160d;font-weight:750;padding:0 24px;min-height:48px;border-radius:12px;justify-content:center}
+.primary:hover,.send:hover{background:#d6ff99;transform:translateY(-2px)}
+.primary svg{fill:currentColor;width:17px}
+.round,.fav{border-radius:50%;display:grid;place-items:center;width:40px;height:40px;background:#0d1018aa;backdrop-filter:blur(12px);border:1px solid #ffffff38}
+.round:hover,.fav:hover{background:#343941}
+.actions .fav{width:48px;height:48px;border-radius:12px}
+.fav[aria-pressed=true] svg{color:var(--lime);fill:currentColor}
+.controls{position:absolute;right:3%;bottom:7%}
+.pager{margin-right:10px;gap:6px}
+.pager button{padding:12px 0}
+.pager button:after{content:"";height:5px;width:8px;background:#ffffff80;border-radius:8px}
+.pager button.on:after{background:var(--lime);width:26px}
+section{scroll-margin-top:20px;margin-top:40px}
+.head{justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:22px}
+h2{font-size:clamp(24px,2vw,32px);letter-spacing:-1px;display:flex;align-items:center;gap:12px}
+#count{color:var(--muted);background:var(--panel);font-size:13px;letter-spacing:0;border-radius:8px;padding:3px 9px}
+.filters{gap:6px;overflow:auto;scrollbar-width:none;max-width:100%}
+.filters button{font-size:14px;font-weight:600;white-space:nowrap;border-radius:22px;padding:8px 16px;color:#b0b5bf;border:1px solid var(--edge)}
+.filters button[aria-pressed=true]{background:var(--lime);border-color:transparent;color:#141912}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:28px 20px}
+article{position:relative;min-width:0}
+.card{display:block}
+.poster{position:relative;aspect-ratio: .74;border-radius:15px;overflow:hidden;background:var(--panel);box-shadow:0 6px 22px #0002}
+.poster img{width:100%;height:100%;object-fit:cover;transition:transform .35s}
+.card:hover img{transform:scale(1.05)}
+.card:hover .t{color:var(--lime)}
+article .fav{position:absolute;right:10px;top:10px;width:34px;height:34px}
+article svg{width:17px}
+.t{font-weight:700;line-height:1.28;margin:13px 0 4px;font-size:16px;letter-spacing:-.3px}
+.g,small,.empty,#future,footer,#none,.gm,.bar{color:var(--muted);font-size:13px}
+#future,#none{margin-top:24px}
+.ad-slot{margin:32px auto;display:grid;justify-content:center;overflow:hidden}
+iframe{border:0;display:block}
+.rev{display:grid;grid-template-columns:1fr 2fr;gap:5%;background:var(--panel);border-radius:18px;padding:4%}
+.avg{font-size:46px;font-weight:800}.stars,.pstars .on,.star{color:#ffce65}
+.bar{display:flex;gap:10px;align-items:center}.bar div{flex:1;height:5px;background:#303640}.bar i{display:block;height:100%;background:var(--lime)}
+.bars,form,.r{margin-top:20px}.top2{flex-wrap:wrap}.r{overflow-wrap:anywhere}.list{max-height:320px;overflow:auto}
+.row{margin:12px 0}.row>*{min-width:0;flex:1}
+.row>*,textarea{background:#101218;border:1px solid #343740;border-radius:10px;color:white;padding:12px}
+textarea{width:100%;resize:vertical;margin:12px 0}
+.pstars{display:flex;color:#717783;font-size:24px;gap:6px}
+.msg{color:var(--lime);margin-top:8px}
+footer{padding:32px 0;text-align:center}
+dialog{background:var(--panel);color:white;border:1px solid #383c46;border-radius:20px;padding:22px;width:min(430px,96vw);text-align:center;max-height:95dvh}
+dialog::backdrop{background:#04060bd9;backdrop-filter:blur(9px)}
+body:has(dialog[open]){overflow:hidden}
+dialog h2{justify-content:center;font-size:22px;margin:6px 0 12px}
+#promo{margin:10px auto 24px;width:min(300px,100%);background:#101216;height:250px;overflow:hidden;display:grid;place-items:center}
+dialog .primary{width:100%}
+#cancel{margin:16px auto 0;color:#ccc}
+@media(max-width:1000px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.links{gap:16px}.nav{gap:20px}.hero{height:355px}.logo{font-size:20px}.filters button{padding:7px 12px}}
+@media(max-width:800px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.nav{flex-wrap:wrap;height:auto;padding:15px 0;gap:15px}.links{order:3;width:100%;gap:26px}.search{width:40%}#ad-top{display:none}.rev{grid-template-columns:1fr;gap:26px}.hero{padding:24px}.controls{bottom:22px}.pager{display:none}}
+@media(max-width:580px){.wrap{width:92%}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}.t{font-size:14px}.hero{height:365px;align-items:flex-end;padding:18px}.hero>img{object-position:63% center}.hero:after{background:linear-gradient(0deg,#090b10fa,#090b1099 48%,transparent 90%)}h1{font-size:40px;margin:10px 0}.primary{padding:0 15px;font-size:14px}.controls{top:14px;right:14px;bottom:auto}.search{flex:1;padding:0 8px;min-width:116px;height:38px}.search input{font-size:13px}.logo{font-size:18px}.logo svg{width:26px;margin-right:4px}.links{justify-content:space-between;gap:6px;font-size:13px}section{margin-top:26px}.head{margin-bottom:16px;gap:12px}header{margin-bottom:16px}.filters button{font-size:13px}.row{flex-direction:column;align-items:stretch}.rev{padding:18px}dialog{padding:16px 6px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}body.searching .hero{display:none}body.searching #juegos{margin-top:20px}#inicio{scroll-margin:0}</style></head><body id="inicio"><header><div class="wrap nav">
+<a class="logo" href="#inicio" aria-label="APK Projects"><svg viewBox="0 0 40 34"><path d="M0 31 18 2h9L10 31zm15 0 14-23 10 23H28l-2-7-4 7z"/></svg>APK<b>PROJECTS</b></a>
+<nav class="links"><a href="#inicio" class="active">Inicio</a><a href="#juegos">Biblioteca</a><a href="#favoritos">Favoritos</a><a href="#resenas">Reseñas</a></nav>
+<label class="search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" id="q" aria-label="Buscar juegos" placeholder="Buscar juegos" autocomplete="off"></label>
+</div></header>
+<main class="wrap">
+<div class="hero" aria-label="Destacados"><img id="art" fetchpriority="high" alt=""><div>
+<div class="tag">Destacado</div><h1 id="title"></h1><div class="meta" id="meta"></div>
+<div class="actions"><a class="primary" id="play"></a><span id="heroFav"></span></div></div>
+<div class="controls"><div class="pager" id="dots"></div><button class="round" id="prev" aria-label="Anterior"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><button class="round" id="next" aria-label="Siguiente"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div></div>
+<section id="juegos"><div class="head"><h2><span id="heading">Biblioteca</span><span id="count"></span></h2><div class="filters" id="filters"></div></div>
+<div id="grid" class="grid"></div><p id="none" hidden></p><p id="future">Grand Theft Auto VI · Próximamente en FivePlay</p></section>
 <div class="ad-slot" id="ad-top"><iframe sandbox="allow-scripts allow-same-origin" credentialless id="ad-728-top" width="728" height="90" scrolling="no"></iframe></div>
-
-<header class="top">
-  <div class="wrap">
-    <a class="logo" href="#inicio">Biblioteca</a>
-    <nav class="links"><a href="#juegos">Juegos</a><a href="#resenas">Reseñas</a></nav>
-    <div class="search"><input type="search" id="q" placeholder="Buscar" autocomplete="off"></div>
-  </div>
-</header>
-
-<div class="wrap">
-  <div class="hero" id="inicio"><div id="slides"></div><div class="picker" id="picker"></div></div>
-
-  <section id="juegos">
-    <div class="head"><h3>Juegos</h3><small id="count"></small></div>
-    <div class="grid" id="grid"></div>
-    <p id="future" style="margin-top:22px;color:#b6bac3">Grand Theft Auto VI · Próximamente en FivePlay</p>
-    <p class="none" id="none">Sin resultados.</p>
-  </section>
-
-  <section id="resenas">
-    <div class="head"><h3>Reseñas</h3></div>
+<section id="resenas">
+    <div class="head"><h2>Reseñas</h2><small>Guardadas en este navegador</small></div>
     <div class="rev">
       <div class="sum">
         <div class="avg" id="avg">–</div>
@@ -175,36 +120,21 @@
           </div>
           <div class="pstars" id="pstars"></div>
           <textarea id="ftext" placeholder="¿Qué te pareció?" maxlength="280" required></textarea>
-          <button class="send" type="submit">Publicar</button>
+          <button class="send" type="submit">Guardar</button>
           <div class="msg" id="msg"></div>
         </form>
       </div>
     </div>
   </section>
 
-  <footer>© 2026 Biblioteca</footer>
-</div>
+  <footer>© 2026 APK Projects</footer>
+</main>
 
 <div class="ad-slot" id="ad-bottom"><iframe sandbox="allow-scripts allow-same-origin" credentialless id="ad-320-bottom" width="320" height="50" scrolling="no"></iframe></div>
 
-<div id="loader" role="status"><div class="spin"></div><div class="txt" id="loaderText"></div></div>
 
-<script>
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('/sw.js', { scope: '/' })
-    .then(function(reg) {
-      if (!navigator.serviceWorker.controller) {
-        navigator.serviceWorker.ready.then(function() {
-          if (!sessionStorage.getItem('__sw_reload')) {
-            sessionStorage.setItem('__sw_reload', '1');
-            location.reload();
-          }
-        });
-      }
-    })
-    .catch(function(err) { console.error('[SW]', err); });
-}
-
+<dialog id="gate" aria-labelledby="chosen"><small>PUBLICIDAD</small><h2 id="chosen"></h2><div id="promo"></div><a class="primary" id="continue"></a><button id="cancel" autofocus>Volver a la biblioteca</button></dialog><script>
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).catch(console.error);
 var GAMES = [
   { id:'gta5', short:'GTA V', aliases:'GTA V GTA5 GTA 5 Grand Theft Auto 5', title:'Grand Theft Auto V', img:'/img/gta5.jpg?v=portadas7', href:'./jugar.html?v=9697ebef', genre:'Acción' },
   { id:'gta4', short:'GTA IV', title:'Grand Theft Auto IV', img:'/img/gta4.jpg', href:'./jugar.html?v=9697ebef&game=gta4', genre:'Acción' },
@@ -232,79 +162,91 @@ function gameAvg(id){
   return c ? t / c : 0;
 }
 
-(function(){
-  var slides = document.getElementById('slides'), picker = document.getElementById('picker'), cur = 0, timer;
-  GAMES.forEach(function(g, i){
-    var s = el('div', 'slide' + (i === 0 ? ' on' : ''));
-    s.style.setProperty('--cover', 'url("' + g.img + '")');
-    var im = el('img'); im.src = g.img; im.alt = ''; s.appendChild(im);
-    var info = el('div', 'info');
-    info.appendChild(el('small', null, g.genre));
-    info.appendChild(el('h2', null, g.title));
-    var a = el('a', 'play', g.id==='gt4' ? 'Usar mi disco' : g.external ? 'Jugar ↗' : 'Jugar'); a.href = g.href;
-    if (g.loader) a.dataset.game = g.id;
-    if (g.external){ a.target = '_blank'; a.rel = 'noopener noreferrer'; a.title = 'Se abre en otra pestaña'; a.setAttribute('aria-label', 'Jugar a ' + g.title + ' en otra pestaña'); }
-    info.appendChild(a); s.appendChild(info); slides.appendChild(s);
-    var p = el('button', 'pick' + (i === 0 ? ' on' : ''), g.short || g.title); p.type = 'button';
-    p.addEventListener('click', function(){ go(i); });
-    picker.appendChild(p);
-  });
-  function go(n){
-    var ss = slides.children, ps = picker.children;
-    ss[cur].classList.remove('on'); ps[cur].classList.remove('on');
-    cur = n; ss[cur].classList.add('on');
-    if(ps[cur].offsetLeft < picker.scrollLeft || ps[cur].offsetLeft + ps[cur].offsetWidth > picker.scrollLeft + picker.clientWidth) picker.scrollLeft = ps[cur].offsetLeft;
-    void ps[cur].offsetWidth; ps[cur].classList.add('on');
-    clearTimeout(timer); timer = setTimeout(function(){ go((cur + 1) % GAMES.length); }, 7000);
-  }
-  timer = setTimeout(function(){ go((cur + 1) % GAMES.length); }, 7000);
-})();
-
-var grid = document.getElementById('grid');
+const $=id=>document.getElementById(id);
+const heart='<svg viewBox="0 0 24 24"><path d="M12 21 3 12C-3 4 7 0 12 7c5-7 15-3 9 5Z"/></svg>';
+const triangle='<svg viewBox="0 0 24 24"><path d="M5 3v18l15-9Z"/></svg>';
+let favorites=new Set();
+try{favorites=new Set(JSON.parse(localStorage.getItem('apk-favorites')||'[]'))}catch{}
+let category='Todos',current=0;
+const features=[['gta5',271590,'Mundo abierto'],['cyberpunk',1091500,'Ciencia ficción'],['gta4',12210,'Mundo abierto']];
+function fav(g){
+ const b=el('button','fav'); b.innerHTML=heart;
+ b.setAttribute('aria-label','Favorito · '+g.title);
+ b.setAttribute('aria-pressed',String(favorites.has(g.id)));
+ b.onclick=()=>{
+   favorites.has(g.id)?favorites.delete(g.id):favorites.add(g.id);
+   try{localStorage.setItem('apk-favorites',JSON.stringify([...favorites]))}catch{}
+   const inHero=b.parentNode===$('heroFav');
+   showHero(current);renderGrid();
+   (inHero?$('heroFav').firstChild:document.querySelector('[data-id="'+g.id+'"] .fav'))?.focus({preventScroll:true});
+ };return b;
+}
+function gameLink(a,g){a.href='#entrar-'+g.id;a.onclick=e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();openAd(g)}}
+function showHero(i){
+ current=(i+features.length)%features.length;
+ const [id,app,sub]=features[current],g=GAMES.find(x=>x.id===id);
+ const art=$('art');
+ art.onerror=()=>{art.onerror=null;art.src=g.img};
+ art.src='https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/'+app+'/library_hero.jpg';
+ $('title').textContent=g.title;
+ $('meta').replaceChildren(g.genre,el('i'),sub);
+ $('play').innerHTML=triangle+'Jugar ahora';gameLink($('play'),g);
+ $('heroFav').replaceChildren(fav(g));
+ [...$('dots').children].forEach((d,j)=>{d.classList.toggle('on',current===j);d.setAttribute('aria-pressed',current===j)});
+}
+features.forEach(([id],i)=>{const b=el('button');b.setAttribute('aria-label',gname(id));b.onclick=()=>showHero(i);$('dots').append(b)});
+$('next').onclick=()=>showHero(current+1);$('prev').onclick=()=>showHero(current-1);
+showHero(0);
+const normalize=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 function renderGrid(){
-  grid.innerHTML = '';
-  GAMES.forEach(function(g){
-    var a = el('a', 'card fade'); a.href = g.href; a.dataset.title = g.title + ' ' + (g.aliases || '') + (g.id === 'gta4' ? ' GTA 4 GTA IV GTA4 Grand Theft Auto 4' : '');
-    if (g.loader) a.dataset.game = g.id;
-    if (g.external){ a.target = '_blank'; a.rel = 'noopener noreferrer'; a.title = 'Se abre en otra pestaña'; }
-    var po = el('div', 'poster'), im = el('img'); im.src = g.img; im.alt = ''; im.loading = 'lazy';
-    po.appendChild(im); a.appendChild(po); a.appendChild(el('div', 't', g.title));
-    var meta = el('div', 'g'), avg = gameAvg(g.id);
-    if (avg){ meta.appendChild(el('span', 'star', '★')); meta.appendChild(document.createTextNode(' ' + avg.toFixed(1) + ' · ')); }
-    meta.appendChild(document.createTextNode(g.genre));
-    a.appendChild(meta); grid.appendChild(a);
-  });
-  document.getElementById('count').textContent = GAMES.length + ' juegos';
-  bindLoader(); observe();
+ const query=normalize($('q').value.trim()),onlyFav=location.hash==='#favoritos';
+ $('heading').textContent=onlyFav?'Favoritos':'Biblioteca';
+ $('grid').replaceChildren();
+ for(const g of GAMES){
+   const words=normalize([g.title,g.aliases,g.id,g.short,g.genre,g.id==='gta4'?'GTA 4 Grand Theft Auto 4':''].join(' '));
+   if((onlyFav&&!favorites.has(g.id))||!words.includes(query)||(category!=='Todos'&&!g.genre.includes(category)))continue;
+   const box=el('article'),a=el('a','card'),poster=el('div','poster'),img=el('img');
+   box.dataset.id=g.id;gameLink(a,g);img.src=g.img;img.alt='';img.loading='lazy';poster.append(img);
+   const avg=gameAvg(g.id);
+   a.append(poster,el('div','t',g.title),el('div','g',(avg?'★ '+avg.toFixed(1)+' · ':'')+g.genre));
+   box.append(a,fav(g));$('grid').append(box);
+ }
+ const n=$('grid').childElementCount;
+ $('count').textContent=n;
+ $('none').hidden=n>0;
+ $('none').textContent=onlyFav&&!favorites.size?'Pulsa el corazón de una carátula para guardar el juego aquí.':'No hay juegos que coincidan con tu búsqueda.';
+ $('future').hidden=onlyFav||category!=='Todos'||!!query;
+ [...$('filters').children].forEach(b=>b.setAttribute('aria-pressed',b.textContent===category));
 }
-
-function clearLoader(){ document.getElementById('loader').classList.remove('on'); }
-window.addEventListener('pageshow',clearLoader);
-function bindLoader(){
-  document.querySelectorAll('[data-game]').forEach(function(a){
-    if (a._b) return; a._b = true;
-    a.addEventListener('click', function(event){
-      if(event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.defaultPrevented) return;
-      setTimeout(clearLoader,12000);
-      document.getElementById('loaderText').textContent = 'Iniciando ' + gname(a.dataset.game) + '…';
-      document.getElementById('loader').classList.add('on');
-    });
-  });
+for(const label of ['Todos','Acción','Online','Aventura','Carreras','RPG']){
+ const b=el('button',null,label);b.onclick=()=>{category=label;renderGrid()};$('filters').append(b)
 }
-
-document.getElementById('q').addEventListener('input', function(e){
-  var t = e.target.value.trim().toLowerCase(), n = 0;
-  grid.querySelectorAll('.card').forEach(function(c){
-    var ok = !t || c.dataset.title.toLowerCase().indexOf(t) !== -1;
-    clearTimeout(c._h);
-    if (ok){ n++; c.style.display = ''; requestAnimationFrame(function(){ requestAnimationFrame(function(){ c.classList.remove('hide'); }); }); }
-    else { c.classList.add('hide'); c._h = setTimeout(function(){ c.style.display = 'none'; }, 250); }
-  });
-  const future = document.getElementById('future');
-  future.hidden = !'grand theft auto vi gta vi gta 6 gta6'.includes(t);
-  document.getElementById('none').classList.toggle('on', n === 0 && future.hidden);
-});
-
+$('q').oninput=()=>{renderGrid();document.body.classList.toggle('searching',!!$('q').value)};
+const gate=$('gate');
+function openAd(g){
+ if(gate.open)return;
+ const c=$('continue'); c.href=g.href;c.target=g.external?'_blank':'_self';c.rel='noopener noreferrer';
+ c.textContent=g.external?'Cerrar y abrir el juego ↗':g.id==='gt4'?'Cerrar y elegir archivo':'Cerrar anuncio y jugar';
+ $('chosen').textContent=g.title;
+ const frame=el('iframe');frame.title='Publicidad';frame.width=300;frame.height=250;frame.credentialless=true;
+ frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox');
+ $('promo').replaceChildren(frame);
+ gate.showModal();
+ frame.srcdoc='<!doctype html><body style="margin:0;overflow:hidden"><scr'+'ipt>window.atOptions={key:"f49c2e7ae12570d06b9c194497928af0",format:"iframe",width:300,height:250,params:{}};</scr'+'ipt><scr'+'ipt src="https://www.highrevenueformat.com/f49c2e7ae12570d06b9c194497928af0/invoke.js"></scr'+'ipt>';
+}
+$('cancel').onclick=()=>gate.close();
+$('continue').onclick=()=>gate.close();
+gate.onclose=()=>$('promo').replaceChildren();
+function route(){
+ const g=GAMES.find(x=>location.hash==='#entrar-'+x.id);
+ if(g){history.replaceState(null,'','#juegos');openAd(g)}
+ const hash=location.hash||'#inicio';
+ document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.hash===hash));
+ category='Todos';$('q').value='';document.body.classList.remove('searching');renderGrid();
+ if(hash==='#favoritos'||hash==='#juegos')$('juegos').scrollIntoView();
+}
+window.addEventListener('hashchange',route);
+window.addEventListener('pageshow',e=>{if(e.persisted&&gate.open)gate.close()});
 function renderReviews(){
   var list = document.getElementById('list'); list.innerHTML = '';
   if (!reviews.length) list.appendChild(el('p', 'empty', 'Todavía no hay reseñas. Escribe la primera.'));
@@ -348,17 +290,11 @@ document.getElementById('form').addEventListener('submit', function(e){
   reviews.unshift({ name: name, game: fg.value, stars: rating, text: text });
   try { localStorage.setItem('lib_reviews', JSON.stringify(reviews.slice(0, 50))); } catch(x){}
   e.target.reset(); rating = 5; paint(); renderReviews(); renderGrid();
-  var m = document.getElementById('msg'); m.textContent = 'Reseña publicada.';
+  var m = document.getElementById('msg'); m.textContent = 'Reseña guardada en este navegador.';
   setTimeout(function(){ m.textContent = ''; }, 3000);
 });
 
-var io = ('IntersectionObserver' in window) ? new IntersectionObserver(function(es){
-  es.forEach(function(en){ if (en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target); } });
-}, { threshold: .1 }) : null;
-function observe(){ document.querySelectorAll('.fade:not(.in)').forEach(function(n){ if (io) io.observe(n); else n.classList.add('in'); }); }
-
-renderGrid(); renderReviews();
-
+route();renderReviews();
 (function(){
   function injectAd(frameId, w, h, key) {
     var f = document.getElementById(frameId); if (!f) return;
@@ -369,7 +305,7 @@ renderGrid(); renderReviews();
     doc.write('<scr' + 'ipt src="https://www.highrevenueformat.com/' + key + '/invoke.js"></scr' + 'ipt>');
     doc.write('</body></html>'); doc.close();
   }
-  injectAd('ad-728-top', 728, 90, '76a4887bf5246065c1644d5ff3ee96ae');
+  if(innerWidth>800)injectAd('ad-728-top', 728, 90, '76a4887bf5246065c1644d5ff3ee96ae');
   injectAd('ad-320-bottom', 320, 50, '0c552db9603823b8354d2c686ebe16d7');
 })();
 </script>
