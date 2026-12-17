@@ -36,6 +36,8 @@ self.addEventListener('fetch', (event) => {
     })());
     return;
   }
+  // No reenviar peticiones de terceros ni confundir sus rutas con las locales.
+  if (url.origin !== self.location.origin && url.hostname !== 'part.fn-web-worker.workers.dev') return;
   // Si es un recurso estático propio, no hacer nada
   if (url.origin === self.location.origin && isOwnStatic(url.pathname)) return;
   event.respondWith(handleFetch(event, url));
@@ -86,8 +88,16 @@ async function handleFetch(event, url) {
     return proxyAssetDirect(event.request, ORIGIN_GTA, assetPath);
   }
 
-  if (mode === 'simpsons') {
-    return proxyViaWorker(event.request, '/simpsons' + assetPath + url.search);
+  if (mode === 'simpsons' || path.startsWith('/assets/')) {
+    const response = await proxyViaWorker(event.request, '/simpsons' + assetPath + url.search);
+    // Los módulos y sus workers deben resolver import.meta.url en el dominio de la biblioteca.
+    if (response.ok && /\.(m?js)$/i.test(assetPath)) {
+      const headers = new Headers(response.headers);
+      headers.delete('content-encoding');
+      headers.delete('content-length');
+      return new Response(response.body, {status:response.status, headers});
+    }
+    return response;
   }
 
   // Cualquier otra petición de Cyberpunk (build, api, cdn, etc.)

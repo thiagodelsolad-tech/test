@@ -26,8 +26,12 @@ footer[hidden]{display:none}footer{text-align:center;padding:12px;display:grid;j
 #start4 button:hover,#start4 a:hover{filter:brightness(1.2)}
 #start4 #status4{font-size:13px;color:#91c9ff}
 #start4 #check4{padding:0;background:none;border:none;text-decoration:underline;font-size:13px}
+header button{font-size:13px;padding:6px 10px}
+#notice{padding:14px 20px;line-height:1.6;background:#162338;color:#d5e7ff}
+#notice p{max-width:78ch;margin:0 0 8px}
 </style>
-<header><a href="./index.html#juegos">← Biblioteca</a><strong>Grand Theft Auto V</strong><a href="https://v2.fiveplay.lol/launcher.html" target="_blank" rel="noopener noreferrer">¿No carga? Abrir en FivePlay ↗</a></header>
+<header><a href="./index.html#juegos">← Biblioteca</a><strong>Grand Theft Auto V</strong><a href="https://v2.fiveplay.lol/launcher.html" target="_blank" rel="noopener noreferrer">¿No carga? Abrir en FivePlay ↗</a><button id="retry">Reintentar</button><button id="help">Ayuda</button></header>
+<div id="notice" hidden role="status"></div>
 <main>
 <section id="start4" hidden>
 <small>FivePlay · Instalación inicial de 6,5 GB</small>
@@ -49,6 +53,61 @@ const classic = new Map([
   ['gta3', ['Grand Theft Auto III','https://gta3.fiveplay.lol/']],
   ['gta5v1', ['Grand Theft Auto V · V1','https://fiveplay.lol/v1.html']]
 ]);
+const notice=document.getElementById('notice');
+const temporary=game==='gta5' && new URLSearchParams(location.search).get('temporal')==='1';
+const normal='./jugar.html?v=17';
+function message(text){
+  notice.hidden=false;
+  notice.textContent=text;
+}
+function help(){
+  message('Si la carga se detiene, cierra otras pestañas del juego y pulsa Reintentar. Esto reinicia el juego y se pierde el progreso sin guardar.');
+  if(game==='gta5'){
+    notice.append(document.createElement('br'),'Si sigue en 0 MiB, prueba el modo temporal en Chrome o Edge. Usa almacenamiento separado. Tus partidas habituales no aparecen aquí y los cambios temporales se pierden al salir. ');
+    const a=document.createElement('a');
+    a.href=temporary?normal:normal+'&temporal=1';
+    a.textContent=temporary?'Volver al modo normal':'Probar modo temporal';
+    notice.append(a);
+  }
+}
+document.querySelector('#help').onclick=()=>notice.hidden?help():notice.hidden=true;
+document.querySelector('#retry').onclick=()=>{
+  if(launcher.src && !confirm('¿Reiniciar el juego? Perderás el progreso sin guardar.'))return;
+  sessionStorage.removeItem('gta-retry');
+  location.reload();
+};
+async function boot(){
+  if(!window.crossOriginIsolated){
+    message('Preparando la memoria compartida del juego…');
+    try{
+      if(!navigator.serviceWorker || sessionStorage.getItem('gta-retry')) throw Error();
+      await Promise.race([(async()=>{
+        await navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'});
+        await navigator.serviceWorker.ready;
+        if(!navigator.serviceWorker.controller) await new Promise(resolve=>navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true}));
+      })(),new Promise((_,reject)=>setTimeout(reject,12000))]);
+      sessionStorage.setItem('gta-retry','1');
+      location.reload();
+    }catch{
+      message('El navegador no activó la memoria compartida. Pulsa Reintentar o abre la biblioteca en Chrome o Edge actualizado.');
+    }
+    return;
+  }
+  notice.hidden=true;
+  sessionStorage.removeItem('gta-retry');
+  if(temporary){
+    if(!('credentialless' in launcher)){
+      message('Tu navegador no admite el modo temporal. ');
+    }else{
+      launcher.credentialless=true;
+      message('Modo temporal · Las partidas de esta sesión se pierden al salir. ');
+    }
+    const a=document.createElement('a');
+    a.href=normal;
+    a.textContent='Volver al modo normal';
+    notice.append(a);
+    if(!launcher.credentialless)return;
+  }
 if (classic.has(game)) {
   const [name,source] = classic.get(game);
   document.title = name + ' · Biblioteca';
@@ -122,26 +181,13 @@ if (game === 'gta4') {
 } else if (!classic.has(game)) {
   launcher.src = directLink.href;
 }
-</script>
-<aside><small>Publicidad</small><iframe id="square" title="Publicidad lateral" width="300" height="250" credentialless sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe></aside>
-</main>
-<footer><small>Publicidad</small><iframe id="banner" title="Publicidad inferior" width="468" height="60" credentialless sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe></footer>
-<script>
-if (!window.crossOriginIsolated && 'serviceWorker' in navigator) {
-  navigator.serviceWorker.register('/sw.js').then(async reg => {
-    await navigator.serviceWorker.ready;
-    if (!sessionStorage.getItem('gta-retry')) {
-      sessionStorage.setItem('gta-retry', '1');
-      location.reload();
-    } else {
-      document.querySelector('header a:last-child').textContent = 'Sin memoria aislada · Abrir en FivePlay ↗';
-    }
-  }).catch(() => {
-    if (!document.getElementById('start4').hidden) document.getElementById('check4').click();
-  });
-} else if (window.crossOriginIsolated) {
-  sessionStorage.removeItem('gta-retry');
 }
+boot().catch(()=>message("No se pudo iniciar el juego. Pulsa Reintentar."));
+</script>
+<aside><small>Publicidad</small><iframe id="square" title="Publicidad lateral" width="300" height="250" credentialless sandbox="allow-scripts allow-same-origin"></iframe></aside>
+</main>
+<footer><small>Publicidad</small><iframe id="banner" title="Publicidad inferior" width="468" height="60" credentialless sandbox="allow-scripts allow-same-origin"></iframe></footer>
+<script>
 function showAd(id,key){
   const frame=document.getElementById(id);
   const options={key,format:'iframe',width:Number(frame.width),height:Number(frame.height),params:{}};
