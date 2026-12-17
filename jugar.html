@@ -12,6 +12,7 @@ strong{flex:1}
 main{display:grid;grid-template-columns:minmax(0,1fr) 320px;height:calc(100dvh - 165px);min-height:520px}
 iframe{border:0;display:block;max-width:100%}
 #launcher{width:100%;height:100%;background:#16161a}
+#launcher:fullscreen{width:100vw;height:100vh;max-width:none;background:#000}
 aside{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;padding:10px;background:#16161a}
 small{color:#aaaab4;font-size:11px;letter-spacing:.1em;text-transform:uppercase}
 footer[hidden]{display:none}footer{text-align:center;padding:12px;display:grid;justify-items:center;gap:8px}
@@ -27,10 +28,12 @@ footer[hidden]{display:none}footer{text-align:center;padding:12px;display:grid;j
 #start4 #status4{font-size:13px;color:#91c9ff}
 #start4 #check4{padding:0;background:none;border:none;text-decoration:underline;font-size:13px}
 header button{font-size:13px;padding:6px 10px}
+header #fs{background:#235fc6;border-color:#3479ea}
+header #fs:hover{filter:brightness(1.2)}
 #notice{padding:14px 20px;line-height:1.6;background:#162338;color:#d5e7ff}
 #notice p{max-width:78ch;margin:0 0 8px}
 </style>
-<header><a href="./index.html#juegos">← Biblioteca</a><strong>Grand Theft Auto V</strong><a href="https://v2.fiveplay.lol/launcher.html" target="_blank" rel="noopener noreferrer">¿No carga? Abrir en FivePlay ↗</a><button id="retry">Reintentar</button><button id="help">Ayuda</button></header>
+<header><a href="./index.html#juegos">← Biblioteca</a><strong>Grand Theft Auto V</strong><a href="https://v2.fiveplay.lol/launcher.html" target="_blank" rel="noopener noreferrer">¿No carga? Abrir en FivePlay ↗</a><button id="fs" title="Pantalla completa (Esc para salir)">⛶ Pantalla completa</button><button id="retry">Reintentar</button><button id="help">Ayuda</button></header>
 <div id="notice" hidden role="status"></div>
 <main>
 <section id="start4" hidden>
@@ -88,6 +91,24 @@ document.querySelector('#retry').onclick=()=>{
   sessionStorage.removeItem('gta-retry');
   location.reload();
 };
+// Pantalla completa: solo el iframe del juego, sin cabecera ni anuncios
+(()=>{
+  const btn=document.getElementById('fs');
+  const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+  const req=launcher.requestFullscreen||launcher.webkitRequestFullscreen;
+  if(!req){btn.hidden=true;return}  // iPhone: Safari no permite pantalla completa en iframes
+  btn.onclick=()=>{
+    if(fsEl()){(document.exitFullscreen||document.webkitExitFullscreen).call(document);return}
+    if(launcher.hidden||!launcher.src){message('Abre primero el juego y después pulsa Pantalla completa.');return}
+    Promise.resolve(req.call(launcher,{navigationUI:'hide'})).then(()=>{
+      screen.orientation?.lock?.('landscape').catch(()=>{});  // móviles: horizontal si se puede
+      launcher.focus();  // el teclado va directo al juego
+    }).catch(()=>message('El navegador rechazó la pantalla completa. Prueba de nuevo.'));
+  };
+  const sync=()=>{btn.textContent=fsEl()?'Salir de pantalla completa':'⛶ Pantalla completa'};
+  document.addEventListener('fullscreenchange',sync);
+  document.addEventListener('webkitfullscreenchange',sync);
+})();
 async function boot(){
   if(!window.crossOriginIsolated){
     message('Preparando la memoria compartida del juego…');
