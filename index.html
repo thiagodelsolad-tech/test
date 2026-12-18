@@ -82,6 +82,11 @@ dialog{background:var(--panel);color:white;border:1px solid #383c46;border-radiu
 dialog::backdrop{background:#04060bd9;backdrop-filter:blur(9px)}
 body:has(dialog[open]){overflow:hidden}
 dialog h2{justify-content:center;font-size:22px;margin:6px 0 12px}
+#beforeAd{margin:18px 0 0;padding:0 8px}
+#beforeAd svg{width:35px;height:35px;color:var(--lime)}
+#beforeAd h3{font-size:21px;margin:6px 0}
+#beforeAd p{color:#c9cdd4;margin:10px auto 18px;max-width:37ch}
+#beforeAd strong{color:var(--lime)}
 #promo{margin:10px auto 24px;width:min(300px,100%);background:#101216;height:250px;overflow:hidden;display:grid;place-items:center}
 dialog .primary{width:100%}
 #adhint{color:var(--lime);font-size:13px;line-height:1.45;margin:-8px 4px 16px}
@@ -136,7 +141,14 @@ dialog .primary{width:100%}
 <div class="ad-slot" id="ad-bottom"><iframe sandbox="allow-scripts allow-same-origin" credentialless id="ad-320-bottom" width="320" height="50" scrolling="no"></iframe></div>
 
 
-<dialog id="gate" aria-labelledby="chosen"><small>PUBLICIDAD</small><h2 id="chosen"></h2><div id="promo"></div><p id="adhint" role="status"></p><a class="primary" id="continue" aria-live="polite"></a><button id="cancel">Volver a la biblioteca</button></dialog><script>
+<dialog id="gate" aria-labelledby="chosen"><small>PUBLICIDAD</small><h2 id="chosen"></h2><section id="beforeAd" aria-labelledby="adTitle">
+<svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="6" width="15" height="15" rx="3"/><path d="M12 3h9v9M21 3l-10 10"/></svg>
+<h3 id="adTitle">Antes de jugar</h3>
+<p id="adSteps"></p>
+<p><strong>Cierra solo la pestaña del anuncio</strong> y vuelve a APK Projects para continuar.</p>
+<button type="button" class="primary" id="startAd">Abrir anuncio ↗</button>
+</section>
+<div id="promo" hidden></div><p id="adhint" hidden role="status"></p><a class="primary" id="continue" hidden aria-live="polite"></a><button id="cancel" autofocus>Volver a la biblioteca</button></dialog><script>
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).catch(console.error);
 var GAMES = [
   { id:'gta5', short:'GTA V', aliases:'GTA V GTA5 GTA 5 Grand Theft Auto 5', title:'Grand Theft Auto V', img:'/img/gta5.jpg?v=portadas7', href:'./jugar.html?v=18', genre:'Acción' },
@@ -184,11 +196,11 @@ function fav(g){
    (inHero?$('heroFav').firstChild:document.querySelector('[data-id="'+g.id+'"] .fav'))?.focus({preventScroll:true});
  };return b;
 }
-// Smartlinks de Adsterra: [0] al pulsar un juego, [1] al pulsar "Cerrar anuncio y jugar".
+// Cada Smartlink se abre tras mostrar su aviso y recibir la acción del jugador.
 // Van en clicks distintos porque el navegador solo deja abrir una pestaña por click.
 const SMARTLINKS=['https://ardance.org/4/2e227508608b093b056f53c7912a90ae','https://auctionr.org/4/7a0b56192e82187672a77574b81f0b1d'];
 function openSmart(i){if(SMARTLINKS[i])window.open(SMARTLINKS[i],'_blank','noopener')}
-function gameLink(a,g){a.href='#entrar-'+g.id;a.onclick=e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();if(!gate.open)openSmart(0);openAd(g)}}
+function gameLink(a,g){a.href='#entrar-'+g.id;a.onclick=e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();openAd(g)}}
 function showHero(i){
  current=(i+features.length)%features.length;
  const [id,app,sub]=features[current],g=GAMES.find(x=>x.id===id);
@@ -235,14 +247,32 @@ let countdown=null;
 function stopCountdown(){clearInterval(countdown);countdown=null}
 function openAd(g){
  if(gate.open)return;
+ $('chosen').textContent=g.title;
+ $('beforeAd').hidden=false;
+ $('promo').hidden=$('adhint').hidden=$('continue').hidden=true;
+ $('cancel').disabled=false;
+ $('adSteps').textContent=g.external
+  ?'Se abrirá un anuncio en otra pestaña. Después podrás abrir el juego en una pestaña nueva.'
+  :'Se abrirán dos anuncios en pestañas separadas, uno ahora y otro al iniciar el juego.';
+ $('startAd').onclick=()=>{
+   if(!gate.open||$('beforeAd').hidden)return;
+   $('beforeAd').hidden=true;
+   $('promo').hidden=$('adhint').hidden=$('continue').hidden=false;
+   openSmart(0);
+   showBanner(g);
+ };
+ gate.showModal();
+}
+function showBanner(g){
  const c=$('continue'),cancel=$('cancel');
- const label=g.external?'Cerrar y abrir el juego ↗':g.id==='gt4'?'Cerrar y elegir archivo':'Cerrar anuncio y jugar';
+ const label=g.external?'Abrir juego en otra pestaña ↗':g.id==='gt4'?'Abrir anuncio y elegir archivo':'Abrir segundo anuncio y jugar';
  c.removeAttribute('href');c.target=g.external?'_blank':'_self';c.rel='noopener noreferrer';
  c.setAttribute('aria-disabled','true');cancel.disabled=true;
  $('chosen').textContent=g.title;
+
  $('adhint').textContent=g.external
-  ?'Se abrió un anuncio en otra pestaña. Ciérralo y vuelve a esta página para jugar.'
-  :'Se abrió un anuncio en otra pestaña. Ciérralo y vuelve a esta página. Al pulsar «Cerrar anuncio y jugar» se abrirá otro: ciérralo también y vuelve aquí, tu juego estará cargando.';
+  ?'Si se abrió el anuncio, cierra esa pestaña. El juego se abrirá en otra pestaña al continuar.'
+  :'Al continuar se abrirá otro anuncio. Cierra solo esa pestaña y vuelve a APK Projects. El juego se abrirá aquí.';
  const frame=el('iframe');frame.title='Publicidad';frame.width=300;frame.height=250;frame.credentialless=true;
  frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox');
  $('promo').replaceChildren(frame);
@@ -256,14 +286,13 @@ function openAd(g){
    c.href=g.href;c.textContent=label;c.removeAttribute('aria-disabled');cancel.disabled=false;
    c.focus();
  },1000);
- gate.showModal();
  frame.srcdoc='<!doctype html><body style="margin:0;overflow:hidden"><scr'+'ipt>window.atOptions={key:"f49c2e7ae12570d06b9c194497928af0",format:"iframe",width:300,height:250,params:{}};</scr'+'ipt><scr'+'ipt src="https://www.highrevenueformat.com/f49c2e7ae12570d06b9c194497928af0/invoke.js"></scr'+'ipt>';
 }
 // Esc no cierra el anuncio mientras dura la cuenta atrás
 gate.addEventListener('cancel',e=>{if(countdown)e.preventDefault()});
 $('cancel').onclick=()=>{if(!countdown)gate.close()};
 $('continue').onclick=e=>{
- if(countdown){e.preventDefault();return}
+ if(countdown||!gate.open||$('continue').hidden){e.preventDefault();return}
  // solo en juegos internos: en los externos el <a> ya abre una pestaña nueva,
  // y dos ventanas en el mismo click hacen que el navegador bloquee una
  if($('continue').target!=='_blank')openSmart(1);
