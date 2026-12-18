@@ -33,7 +33,7 @@ header #fs:hover{filter:brightness(1.2)}
 #notice{padding:14px 20px;line-height:1.6;background:#162338;color:#d5e7ff}
 #notice p{max-width:78ch;margin:0 0 8px}
 </style>
-<header><a href="./index.html#juegos">← Biblioteca</a><strong>Grand Theft Auto V</strong><a href="https://v2.fiveplay.lol/launcher.html" target="_blank" rel="noopener noreferrer">¿No carga? Abrir en FivePlay ↗</a><button id="fs" title="Pantalla completa (Esc para salir)">⛶ Pantalla completa</button><button id="retry">Reintentar</button><button id="help">Ayuda</button></header>
+<header><a href="./index.html#juegos">← Biblioteca</a><strong>Grand Theft Auto V</strong><a href="https://v2.fiveplay.lol/launcher.html" target="_blank" rel="noopener noreferrer">¿No carga? Abrir en FivePlay ↗</a><button id="fs" title="Pantalla completa (Esc para salir)">⛶ Pantalla completa</button><button hidden id="recover" style="color:#c1fa66;border-color:#78964c">¿Sigue en 0 %?</button><button id="retry">Reintentar</button><button id="help">Ayuda</button></header>
 <div id="notice" hidden role="status"></div>
 <main>
 <section id="start4" hidden>
@@ -58,12 +58,27 @@ const classic = new Map([
 ]);
 const notice=document.getElementById('notice');
 const temporary=game==='gta5' && new URLSearchParams(location.search).get('temporal')==='1';
-const normal='./jugar.html?v=18';
+const normal='./jugar.html?v=19';
+const light=temporary && new URLSearchParams(location.search).get('ligero')==='1';
+const recovery=normal+'&temporal=1&ligero=1';
+const recover=document.querySelector('#recover');
+recover.hidden=game!=='gta5'||temporary;
+recover.onclick=()=>{
+  if(confirm('¿Reiniciar en modo ligero? Usa una sesión aparte. No verás tus partidas habituales y el progreso temporal se pierde al salir.'))location.assign(recovery);
+};
 const useCache=game==='gta5' && !temporary && new URLSearchParams(location.search).get('cache')==='1';
 if(game==='gta5'&&!useCache){
   const url=new URL(directLink.href);
   url.searchParams.set('nocache','1');
-  directLink.href=url.href;
+  url.searchParams.set('iopar',light?'4':'8');
+  if(light){
+    url.searchParams.set('low','1');
+    url.searchParams.set('fps','30');
+    url.searchParams.set('res','1280x720');
+    url.searchParams.set('cores','2');
+  }
+  if(!temporary)directLink.href=url.href;
+  launcher.dataset.start=url.href;
 }
 function message(text){
   notice.hidden=false;
@@ -80,7 +95,7 @@ function help(){
     }
     notice.append(document.createElement('br'),'Si sigue en 0 MiB, prueba el modo temporal en Chrome o Edge. Usa almacenamiento separado. Tus partidas habituales no aparecen aquí y los cambios temporales se pierden al salir. ');
     const a=document.createElement('a');
-    a.href=temporary?normal:normal+'&temporal=1';
+    a.href=temporary?normal:recovery;
     a.textContent=temporary?'Volver al modo normal':'Probar modo temporal';
     notice.append(a);
   }
@@ -129,11 +144,12 @@ async function boot(){
   notice.hidden=true;
   sessionStorage.removeItem('gta-retry');
   if(temporary){
+    directLink.hidden=true;
     if(!('credentialless' in launcher)){
       message('Tu navegador no admite el modo temporal. ');
     }else{
       launcher.credentialless=true;
-      message('Modo temporal · Las partidas de esta sesión se pierden al salir. ');
+      message((light?'Modo ligero temporal · Pulsa Play. ':'Modo temporal · ')+'El progreso temporal se pierde al salir. ');
     }
     const a=document.createElement('a');
     a.href=normal;
@@ -212,7 +228,7 @@ if (game === 'gta4') {
   };
   if (window.crossOriginIsolated || !('serviceWorker' in navigator) || sessionStorage.getItem('gta-retry')) checkServer();
 } else if (!classic.has(game)) {
-  launcher.src = directLink.href;
+  launcher.src = launcher.dataset.start || directLink.href;
 }
 }
 boot().catch(error=>{console.error(error);message("No se pudo iniciar el juego. Pulsa Reintentar.");});
